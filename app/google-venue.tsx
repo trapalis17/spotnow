@@ -1,6 +1,7 @@
+import {LocalizedText as Text} from '../lib/language';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {ActivityIndicator,Image,Alert,Pressable,ScrollView,StyleSheet,View} from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Colors, Spacing, Radius } from '../constants/theme';

@@ -1,3 +1,4 @@
+import {useLanguage} from '../../lib/language';
 import { Redirect, useFocusEffect } from 'expo-router';
 import { Tabs } from 'expo-router/tabs';
 import { useCallback, useState } from 'react';
@@ -7,6 +8,7 @@ import { Colors } from '../../constants/theme';
 import { getUser } from '../../lib/storage';
 
 export default function TabLayout(){
+ const {t}=useLanguage();
  const [session,setSession]=useState<'checking'|'active'|'signed-out'>('checking');
  useFocusEffect(useCallback(()=>{
   let active=true;
@@ -27,8 +29,8 @@ export default function TabLayout(){
  }}>
    <Tabs.Screen name="index" options={{title:'Discover',tabBarIcon:({color,size})=><Ionicons name="compass-outline" color={typeof color==='string'?color:Colors.violet} size={size}/>}}/>
    <Tabs.Screen name="for-you" options={{title:"For You",tabBarIcon:({color,size})=><Ionicons name="sparkles-outline" color={typeof color==="string"?color:Colors.violet} size={size}/>}}/>
-   <Tabs.Screen name="saved" options={{title:'Saved',tabBarIcon:({color,size})=><Ionicons name="heart-outline" color={typeof color==='string'?color:Colors.violet} size={size}/>}}/>
-   <Tabs.Screen name="profile" options={{title:'Profile',tabBarIcon:({color,size})=><Ionicons name="person-circle-outline" color={typeof color==='string'?color:Colors.violet} size={size}/>}}/>
+   <Tabs.Screen name="saved" options={{title:t('Saved'),tabBarIcon:({color,size})=><Ionicons name="heart-outline" color={typeof color==='string'?color:Colors.violet} size={size}/>}}/>
+   <Tabs.Screen name="profile" options={{title:t('Profile'),tabBarIcon:({color,size})=><Ionicons name="person-circle-outline" color={typeof color==='string'?color:Colors.violet} size={size}/>}}/>
    <Tabs.Screen name="explore" options={{href:null}}/>
  </Tabs>;
 }

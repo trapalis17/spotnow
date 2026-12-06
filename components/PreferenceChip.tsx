@@ -1,4 +1,5 @@
-import {Pressable,StyleSheet,Text,View} from 'react-native';
+import {LocalizedText as Text} from '../lib/language';
+import {Pressable,StyleSheet,View} from 'react-native';
 import {LinearGradient} from 'expo-linear-gradient';
 import {Colors,Gradients,Radius} from '../constants/theme';
 export function PreferenceChip({label,selected=false,onPress}:{label:string;selected?:boolean;onPress?:()=>void}){

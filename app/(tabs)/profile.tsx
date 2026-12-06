@@ -1,6 +1,8 @@
+import {LanguagePicker} from '../../components/LanguagePicker';
+import {LocalizedText as Text} from '../../lib/language';
 import {useFocusEffect,useRouter} from 'expo-router';
 import {useCallback,useState} from 'react';
-import {Alert,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
+import {Alert,Pressable,ScrollView,StyleSheet,View} from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import * as ImageManipulator from 'expo-image-manipulator';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -124,6 +126,7 @@ export default function ProfileScreen(){
   <Text style={s.kicker}>YOUR SPACE, YOUR VIBE</Text>
   <Text style={s.title}>A little more <Text style={{color:Colors.violet}}>you.</Text></Text>
   <Text style={s.subtitle}>Your taste, your places, your way.</Text>
+  <LanguagePicker/>
 
   <LinearGradient colors={Gradients.secondary} start={{x:0,y:0}} end={{x:1,y:1}} style={s.hero}>
    <View style={s.identityRow}>

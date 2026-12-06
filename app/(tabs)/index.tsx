@@ -1,6 +1,7 @@
+import {LocalizedText as Text,LocalizedTextInput as TextInput} from '../../lib/language';
 import {useCallback,useRef,useState,type ComponentRef} from 'react';
 import {useFocusEffect,useRouter} from 'expo-router';
-import {Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
+import {Pressable,ScrollView,StyleSheet,View} from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import {LinearGradient} from 'expo-linear-gradient';
 import {GooglePlacesResults} from '../../components/GooglePlacesResults';

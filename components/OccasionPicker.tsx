@@ -1,4 +1,5 @@
-import {Pressable,ScrollView,Text,View} from 'react-native';
+import {LocalizedText as Text} from '../lib/language';
+import {Pressable,ScrollView,View} from 'react-native';
 import {Colors,Radius} from '../constants/theme';
 import {OCCASIONS,toggleOccasion,type Occasion} from '../lib/occasion';
 export function OccasionPicker({value,onChange}:{value:Occasion[];onChange:(o:Occasion[])=>void}){

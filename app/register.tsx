@@ -1,6 +1,8 @@
+import {LanguagePicker} from '../components/LanguagePicker';
+import {LocalizedText as Text,LocalizedTextInput as TextInput} from '../lib/language';
 import {useRouter} from 'expo-router';
 import {useState} from 'react';
-import {Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
+import {Pressable,ScrollView,StyleSheet,View} from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import {PrimaryButton,SecondaryButton} from '../components/PrimaryButton';
 import {Colors,Spacing,Radius,Type} from '../constants/theme';
@@ -30,6 +32,7 @@ export default function RegisterScreen(){
   <Text style={s.kicker}>JOIN SPOTNOW</Text>
   <Text style={s.title}>Join<Text style={{color:Colors.violet}}> spotnow.</Text></Text>
   <Text style={s.sub}>Δημιούργησε πρώτα το demo προφίλ σου και μετά διάλεξε τα vibes σου.</Text>
+  <LanguagePicker/>
   <Text style={s.label}>Your name</Text>
   <TextInput style={s.input} value={name} onChangeText={setName} placeholder="How should we call you?" autoCapitalize="words" placeholderTextColor={Colors.subtle}/>
   <Text style={s.label}>Email address</Text>

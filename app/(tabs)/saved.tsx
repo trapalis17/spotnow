@@ -1,6 +1,7 @@
+import {LocalizedText as Text,LocalizedTextInput as TextInput} from '../../lib/language';
 import {useFocusEffect,useRouter} from 'expo-router';
 import {useCallback,useMemo,useState} from 'react';
-import {Alert,Image,Modal,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
+import {Alert,Image,Modal,Pressable,ScrollView,StyleSheet,View} from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import {LinearGradient} from 'expo-linear-gradient';
 import {Colors,Gradients,Spacing,Radius,Type} from '../../constants/theme';

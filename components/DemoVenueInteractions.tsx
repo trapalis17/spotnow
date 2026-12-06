@@ -1,5 +1,6 @@
+import {LocalizedText as Text,LocalizedTextInput as TextInput,useLanguage} from '../lib/language';
 import {useEffect,useState} from 'react';
-import {Alert,Pressable,Text,TextInput,View,StyleSheet,ScrollView} from 'react-native';
+import {Alert,Pressable,View,StyleSheet,ScrollView} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import {Colors,Radius} from '../constants/theme';
@@ -24,6 +25,7 @@ const slotsFor=(date:string,category:Category)=>{
  .filter(t=>new Date(date+'T'+t+':00').getTime()>Date.now());
 };
 export function DemoVenueInteractions({placeId,venueName,category}:{placeId:string;venueName:string;category:Category}){
+ const {language}=useLanguage();
  const [key,setKey]=useState('');
  const [data,setData]=useState<LocalData>({});
  const [stars,setStars]=useState(0);
@@ -69,7 +71,7 @@ export function DemoVenueInteractions({placeId,venueName,category}:{placeId:stri
    <View style={s.row}><Ionicons name="star" size={23} color="#A56B17"/><Text style={s.score}>{((sampleReviews[category].reduce((n,r)=>n+r.stars,0)+(data.review?.stars??0))/(sampleReviews[category].length+(data.review?1:0))).toFixed(1)} / 5</Text><Text style={s.note}>({sampleReviews[category].length+(data.review?1:0)})</Text></View>
    <Text style={s.note}>Ενδεικτικές κριτικές · όχι πραγματικοί χρήστες.</Text>
    <Pressable onPress={()=>setExpandedReviews(v=>!v)} accessibilityRole="button" accessibilityState={{expanded:expandedReviews}} style={s.secondary}><Text style={s.label}>{expandedReviews?'Απόκρυψη κριτικών':'Δες τις κριτικές'}</Text></Pressable>
-   {expandedReviews?sampleReviews[category].map((r,i)=><View key={i} style={s.reviewCard}><View style={s.row}><Text style={s.label}>Demo reviewer {i+1}</Text><Text style={{color:'#A56B17',fontWeight:'800'}}>{'★'.repeat(r.stars)}{'☆'.repeat(5-r.stars)}</Text></View><Text style={s.note}>{r.comment}</Text></View>):null}
+   {expandedReviews?sampleReviews[category].map((r,i)=><View key={i} style={s.reviewCard}><View style={s.row}><Text style={s.label}>Demo reviewer {i+1}</Text><Text style={{color:'#A56B17',fontWeight:'800'}}>{'★'.repeat(r.stars)}{'☆'.repeat(5-r.stars)}</Text></View><Text style={s.note}>{language==='el'?r.comment:r.en}</Text></View>):null}
    <Text style={s.label}>{data.review?'Επεξεργασία αξιολόγησης':'Γράψε την αξιολόγησή σου'}</Text>
    <View style={s.row}>{[1,2,3,4,5].map(n=><Pressable key={n} accessibilityRole="button" accessibilityLabel={n+' αστέρια'} accessibilityState={{selected:stars===n}} onPress={()=>setStars(n)}><Ionicons name={n<=stars?'star':'star-outline'} size={29} color={Colors.violet}/></Pressable>)}</View>
    <TextInput value={comment} onChangeText={setComment} placeholder="Πώς ήταν η εμπειρία σου;" placeholderTextColor={Colors.muted} multiline maxLength={500} style={[s.input,{minHeight:70,textAlignVertical:'top'}]}/>
@@ -82,7 +84,7 @@ export function DemoVenueInteractions({placeId,venueName,category}:{placeId:stri
    {data.booking?<View style={{gap:8}}><Text style={s.label}>Καταχωρισμένη δοκιμαστική κράτηση</Text><Text style={s.note}>{data.booking.date} · {data.booking.time} · {data.booking.guests} άτομα</Text><Pressable disabled={!key||busy} onPress={()=>persist({...data,booking:undefined})} style={s.secondary}><Text style={s.label}>Ακύρωση κράτησης</Text></Pressable></View>:<View style={{gap:8}}>
     <Text style={s.label}>Επίλεξε ημέρα</Text>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:8}}>
-     {dates().map((d,i)=>{const id=iso(d),selected=date===id;return <Pressable key={id} onPress={()=>{setDate(id);setTime('');}} accessibilityRole="button" accessibilityState={{selected}} style={[s.dateChip,selected&&s.selected]}><Text style={[s.label,selected&&s.selectedText]}>{i===0?'Σήμερα':i===1?'Αύριο':d.toLocaleDateString('el-GR',{weekday:'short'})}</Text><Text style={[s.dateNumber,selected&&s.selectedText]}>{d.getDate()}</Text><Text style={[s.note,selected&&s.selectedText]}>{d.toLocaleDateString('el-GR',{month:'short'})}</Text></Pressable>})}
+     {dates().map((d,i)=>{const id=iso(d),selected=date===id;return <Pressable key={id} onPress={()=>{setDate(id);setTime('');}} accessibilityRole="button" accessibilityState={{selected}} style={[s.dateChip,selected&&s.selected]}><Text style={[s.label,selected&&s.selectedText]}>{i===0?'Σήμερα':i===1?'Αύριο':d.toLocaleDateString(language==='el'?'el-GR':'en-GB',{weekday:'short'})}</Text><Text style={[s.dateNumber,selected&&s.selectedText]}>{d.getDate()}</Text><Text style={[s.note,selected&&s.selectedText]}>{d.toLocaleDateString(language==='el'?'el-GR':'en-GB',{month:'short'})}</Text></Pressable>})}
     </ScrollView>
     <Text style={s.label}>Επίλεξε ώρα</Text>
     <View style={s.slots}>{slotsFor(date,category).map(t=><Pressable key={t} onPress={()=>setTime(t)} accessibilityRole="button" accessibilityState={{selected:time===t}} style={[s.timeChip,time===t&&s.selected]}><Text style={[s.label,time===t&&s.selectedText]}>{t}</Text></Pressable>)}</View>
