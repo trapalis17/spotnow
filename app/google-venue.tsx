@@ -135,7 +135,7 @@ export default function GoogleVenueProfile(){
     </View>
 
     <View style={styles.section}><Text style={styles.sectionTitle}>Τηλέφωνο</Text><Text style={styles.hourText}>+30 210 XXX XXXX (ενδεικτικό)</Text></View>
-    <DemoVenueInteractions key={place.id} placeId={place.id} venueName={place.name}/>
+    <DemoVenueInteractions key={place.id} placeId={place.id} venueName={place.name} category={place.category}/>
     <LinearGradient colors={['#F0EAFE','#FBF9FF']} style={styles.vibePanel}>
      <View style={styles.panelIcon}><Ionicons name="sparkles" size={22} color={Colors.violet}/></View>
      <Text style={styles.panelTitle}>The vibe</Text>
@@ -165,7 +165,7 @@ export default function GoogleVenueProfile(){
        <Ionicons name={showHours?'chevron-up':'chevron-down'} size={20} color={Colors.text}/>
       </Pressable>
       {showHours?<View style={styles.hours}>{place.weekdayDescriptions.map((line,i)=>
-        <Text key={i} style={styles.hourText}>{line}</Text>)}</View>:null}
+        <View key={i} style={styles.hoursRow}><Text style={styles.hoursDay}>{line.split(': ')[0]}</Text><Text style={styles.hoursTime}>{line.split(': ')[1]??''}</Text></View>)}</View>:null}
      </View>:null}
 
     <View style={styles.section}>
@@ -250,6 +250,8 @@ const styles=StyleSheet.create({
  sectionToggle:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
  sectionToggleLabel:{flexDirection:'row',alignItems:'center',gap:9},
  hours:{marginTop:17,paddingTop:13,borderTopWidth:1,borderTopColor:Colors.border},
+ hoursRow:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:6,backgroundColor:'#F3EDFF',padding:13,borderRadius:12,marginBottom:8},
+ hoursDay:{fontSize:14,fontWeight:'800',color:Colors.text},hoursTime:{fontSize:16,fontWeight:'900',color:Colors.violet},
  hourText:{fontSize:13,color:Colors.text,lineHeight:25},
  street:{fontSize:13,color:Colors.muted,lineHeight:20,marginTop:9},
  mapToggle:{backgroundColor:'#F5E7DC',paddingHorizontal:15,paddingVertical:13,borderRadius:13,marginTop:15,marginBottom:5,flexDirection:'row',alignItems:'center',justifyContent:'space-between'},

@@ -1,4 +1,4 @@
-import {useCallback,useRef,useState} from 'react';
+import {useCallback,useRef,useState,type ComponentRef} from 'react';
 import {useFocusEffect,useRouter} from 'expo-router';
 import {Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -21,8 +21,8 @@ const categories:{id:Category;name:string;icon:'apps-outline'|'cafe-outline'|'re
 export default function DiscoverScreen(){
  const router=useRouter();
  const {area,changeArea}=useSearchArea();
- const scrollRef=useRef<ScrollView>(null);
- const [occasion,setOccasion]=useState<Occasion>('all');
+ const scrollRef=useRef<ComponentRef<typeof ScrollView>>(null);
+ const [occasion,setOccasion]=useState<Occasion[]>([]);
  const [budgetOnly,setBudgetOnly]=useState(false);
  const [outdoorOnly,setOutdoorOnly]=useState(false);
  const [category,setCategory]=useState<Category>('all');
@@ -42,7 +42,6 @@ export default function DiscoverScreen(){
    <Text style={s.kicker}>DISCOVER YOUR NEXT FAVORITE</Text>
    <Text style={s.title}>Βρες το επόμενο<Text style={{color:Colors.violet}}> spot σου.</Text></Text>
    <Text style={s.subtitle}>Discover: αναζήτησε ελεύθερα μέρη με περιοχή και φίλτρα. Για προσωπικές προτάσεις, πήγαινε στο For You.</Text>
-   <DiscoverAreaPicker area={area} onChange={changeArea}/>
    <LinearGradient colors={Gradients.secondary} start={{x:0,y:0}} end={{x:1,y:1}} style={s.swipeCard}>
      <View style={s.swipeTop}><View style={s.swipeIcon}><Ionicons name="heart-outline" size={21} color={Colors.limeInk}/></View>
        <Text style={s.swipeEyebrow}>VIBE SWIPE</Text><Text style={s.swipeCounter}>{tasteCount} rated</Text>
@@ -54,6 +53,7 @@ export default function DiscoverScreen(){
        <Pressable onPress={()=>openTaste('dna')} accessibilityRole="button" style={s.dnaCTA}><Text style={s.dnaText}>My DNA</Text><Ionicons name="finger-print-outline" size={17} color={Colors.violet}/></Pressable>
      </View>
    </LinearGradient>
+   <DiscoverAreaPicker area={area} onChange={changeArea}/>
    <View style={s.search}>
      <Ionicons name="search-outline" color={Colors.violet} size={20}/>
      <TextInput value={query} onChangeText={setQuery} style={s.input} placeholder="Όνομα, brunch, ήσυχο καφέ…" placeholderTextColor={Colors.subtle} returnKeyType="search" accessibilityLabel="Αναζήτηση μαγαζιών"/>

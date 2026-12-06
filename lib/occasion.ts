@@ -17,3 +17,7 @@ export function matchesOccasion(p:GooglePlace,o:Occasion):boolean{
   case 'night':return p.category==='bar'||any('nightlife','live-music');
  }
 }
+
+/** All active occasions must match; an empty selection means no occasion restriction. */
+export function matchesOccasions(p:GooglePlace,selected:readonly Occasion[]):boolean{return selected.every(o=>matchesOccasion(p,o));}
+export function toggleOccasion(selected:Occasion[],next:Occasion):Occasion[]{return next==='all'?[]:selected.includes(next)?selected.filter(o=>o!==next):[...selected.filter(o=>o!=='all'),next];}
