@@ -25,7 +25,7 @@ const slotsFor=(date:string,category:Category)=>{
  .filter(t=>new Date(date+'T'+t+':00').getTime()>Date.now());
 };
 export function DemoVenueInteractions({placeId,venueName,category}:{placeId:string;venueName:string;category:Category}){
- const {language}=useLanguage();
+ const {language,t}=useLanguage();
  const [key,setKey]=useState('');
  const [data,setData]=useState<LocalData>({});
  const [stars,setStars]=useState(0);
@@ -56,14 +56,14 @@ export function DemoVenueInteractions({placeId,venueName,category}:{placeId:stri
  };
  const review=async()=>{
   if(stars<1||!comment.trim()){setError('Επίλεξε αστέρια και γράψε την αξιολόγησή σου.');return;}
-  if(await persist({...data,review:{stars,comment:comment.trim()}}))Alert.alert('Αποθηκεύτηκε','Η δοκιμαστική αξιολόγηση αποθηκεύτηκε στη συσκευή.');
+  if(await persist({...data,review:{stars,comment:comment.trim()}}))Alert.alert(language==='el'?'Αποθηκεύτηκε':'Saved',t('Η δοκιμαστική αξιολόγηση αποθηκεύτηκε στη συσκευή.'));
  };
  const book=async()=>{
   const parsed=new Date(date+'T'+time+':00');
   const valid=/^\d{4}-\d{2}-\d{2}$/.test(date)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(time)&&!Number.isNaN(parsed.getTime())&&parsed.getTime()>Date.now();
   const actual=valid?parsed.getFullYear()+'-'+String(parsed.getMonth()+1).padStart(2,'0')+'-'+String(parsed.getDate()).padStart(2,'0'):'';
   if(!valid||actual!==date||!slotsFor(date,category).includes(time)){setError('Συμπλήρωσε έγκυρη μελλοντική ημερομηνία και ώρα.');return;}
-  if(await persist({...data,booking:{date,time,guests}}))Alert.alert('Δοκιμαστική κράτηση καταχωρίστηκε',venueName+' — δεν έχει σταλεί σε πραγματικό κατάστημα.');
+  if(await persist({...data,booking:{date,time,guests}}))Alert.alert(t('Δοκιμαστική κράτηση καταχωρίστηκε'),venueName+(language==='el'?' — δεν έχει σταλεί σε πραγματικό κατάστημα.':' — no request was sent to a real venue.'));
  };
  return <View style={{gap:12,marginBottom:15}}>
   <View style={s.panel}>

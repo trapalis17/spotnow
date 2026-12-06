@@ -1,5 +1,6 @@
+import {LocalizedText as Text} from '../lib/language';
 import {useState} from 'react';
-import {Image,Pressable,StyleSheet,Text,View} from 'react-native';
+import {Image,Pressable,StyleSheet,View} from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import {LinearGradient} from 'expo-linear-gradient';
 import type {PlaceMatch} from '../lib/place-intelligence';

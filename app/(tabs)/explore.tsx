@@ -1,5 +1,6 @@
+import {LocalizedText as Text,LocalizedTextInput as TextInput} from '../../lib/language';
 import { useState } from 'react';
-import { Pressable,ScrollView,StyleSheet,Text,TextInput,View } from 'react-native';
+import {Pressable,ScrollView,StyleSheet,View} from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { AreaSelector } from '../../components/AreaSelector';
 import { GooglePlacesResults } from '../../components/GooglePlacesResults';

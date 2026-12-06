@@ -1,5 +1,6 @@
+import {LocalizedText as Text} from '../lib/language';
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import {StyleSheet,View} from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Colors, Gradients, Radius } from '../constants/theme';
 

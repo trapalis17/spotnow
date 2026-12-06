@@ -1,7 +1,8 @@
+import {LocalizedText as Text} from '../lib/language';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useFocusEffect,useRouter } from 'expo-router';
 import { useCallback,useMemo,useRef,useState } from 'react';
-import { ActivityIndicator,Pressable,StyleSheet,Text,View } from 'react-native';
+import {ActivityIndicator,Pressable,StyleSheet,View} from 'react-native';
 import { useGooglePlaces } from '../hooks/useGooglePlaces';
 import { rankGooglePlaces } from '../lib/place-intelligence';
 import type { SearchArea } from '../lib/places';

@@ -1,4 +1,5 @@
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {LocalizedText as Text} from '../lib/language';
+import {Alert,Pressable,ScrollView,StyleSheet,View} from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { AREAS } from '../lib/places';
 import type { SearchArea } from '../lib/places';
