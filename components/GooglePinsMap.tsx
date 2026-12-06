@@ -1,4 +1,5 @@
-import {Pressable,StyleSheet,Text,View} from 'react-native';
+import {LocalizedText as Text} from '../lib/language';
+import {Pressable,StyleSheet,View} from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type {GooglePlace} from '../lib/google-places';
 import type {SearchArea} from '../lib/places';

@@ -1,5 +1,6 @@
+import {LocalizedText as Text} from '../lib/language';
 import { useMemo, useRef } from 'react';
-import { Animated, Dimensions, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
+import {Animated,Dimensions,PanResponder,Pressable,StyleSheet,View} from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { PlaceMatch } from '../lib/place-intelligence';

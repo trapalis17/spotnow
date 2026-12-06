@@ -1,5 +1,6 @@
+import {LocalizedText as Text} from '../lib/language';
 import {useEffect,useMemo,useRef,useState} from 'react';
-import {Animated,Image,Modal,PanResponder,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
+import {Animated,Image,Modal,PanResponder,Pressable,ScrollView,StyleSheet,View} from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import {LinearGradient} from 'expo-linear-gradient';
 import {trackDemoEvent} from '../lib/demo-analytics';

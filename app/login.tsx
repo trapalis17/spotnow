@@ -1,6 +1,7 @@
+import {LocalizedText as Text,LocalizedTextInput as TextInput} from '../lib/language';
 import {useRouter} from 'expo-router';
 import {useEffect,useState} from 'react';
-import {Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
+import {Pressable,ScrollView,StyleSheet,View} from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import {PrimaryButton,SecondaryButton} from '../components/PrimaryButton';
 import {Colors,Spacing,Radius,Type} from '../constants/theme';

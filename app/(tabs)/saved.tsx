@@ -1,6 +1,7 @@
+import {LocalizedText as Text,LocalizedTextInput as TextInput} from '../../lib/language';
 import {useFocusEffect,useRouter} from 'expo-router';
 import {useCallback,useMemo,useState} from 'react';
-import {Alert,Image,Modal,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
+import {Alert,Image,Modal,Pressable,ScrollView,StyleSheet,View} from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import {LinearGradient} from 'expo-linear-gradient';
 import {Colors,Gradients,Spacing,Radius,Type} from '../../constants/theme';
@@ -102,7 +103,7 @@ export default function SavedScreen(){
  };
 
  return <ScrollView style={s.page} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-  <View style={s.top}><Text style={s.logo}>spot<Text style={{color:Colors.lavender}}>now✳</Text></Text><View style={s.topIcon}><Ionicons name="heart" color={Colors.rose} size={21}/></View></View>
+  <View style={s.top}><Pressable onPress={()=>router.navigate('/(tabs)')} accessibilityRole="button" accessibilityLabel="Επιστροφή στην αρχική"><Text style={s.logo}>spot<Text style={{color:Colors.lavender}}>now✳</Text></Text></Pressable><View style={s.topIcon}><Ionicons name="heart" color={Colors.rose} size={21}/></View></View>
   <Text style={s.kicker}>YOUR PERSONAL SHORTLIST</Text>
   <Text style={s.title}>Keep the <Text style={{color:Colors.violet}}>good spots.</Text></Text>
   <Text style={s.subtitle}>Όλα τα μέρη που θέλεις να θυμάσαι, σε ένα σημείο.</Text>

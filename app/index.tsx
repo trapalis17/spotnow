@@ -1,6 +1,8 @@
+import {LanguagePicker} from '../components/LanguagePicker';
+import {LocalizedText as Text} from '../lib/language';
 import {useRouter} from 'expo-router';
 import {useEffect,useState} from 'react';
-import {ActivityIndicator,ScrollView,StyleSheet,Text,View} from 'react-native';
+import {ActivityIndicator,ScrollView,StyleSheet,View} from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import {LinearGradient} from 'expo-linear-gradient';
 import {PrimaryButton,SecondaryButton} from '../components/PrimaryButton';

@@ -1,5 +1,6 @@
+import {LocalizedText as Text,LocalizedTextInput as TextInput} from '../lib/language';
 import {useMemo,useState} from 'react';
-import {Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
+import {Pressable,StyleSheet,View} from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import {Colors,Radius} from '../constants/theme';
 import {closestAreas,haversineKm,NEIGHBORHOODS,normalizeSearch,REGIONS,type CoordinatePoint,type Neighborhood} from '../lib/attica-neighborhoods';
@@ -26,7 +27,7 @@ export function DiscoverAreaPicker({area,onChange}:Props){
  })).filter(g=>g.areas.length>0),[nearbyNames,query]);
  const choose=(neighborhood:Neighborhood)=>{
   const found=getNeighborhoodSearchArea(neighborhood.name);
-  if(found)onChange(found);
+  if(found){onChange(found);setSearch('');setExpanded(false);}
  };
  const locate=async()=>{
   if(locating)return;
@@ -46,7 +47,7 @@ export function DiscoverAreaPicker({area,onChange}:Props){
  };
  return <View style={s.root}>
   <View style={s.header}>
-   <View style={s.headerText}><Text style={s.eyebrow}>DISCOVERY AREAS</Text>
+   <View style={s.headerText}><Text style={s.eyebrow}>ΕΠΙΛΟΓΗ ΠΕΡΙΟΧΗΣ</Text>
     <Text style={s.selected}> <Ionicons name="location-outline" color={Colors.violet} size={17}/>{'  '}{area.label}</Text>
    </View>
    <Pressable onPress={locate} disabled={locating} accessibilityRole="button" style={s.locate}>
@@ -55,6 +56,16 @@ export function DiscoverAreaPicker({area,onChange}:Props){
    </Pressable>
   </View>
   {message?<Text style={s.notice}>{message}</Text>:null}
+   <View style={s.search}>
+    <Ionicons name="search-outline" color={Colors.violet} size={18}/>
+    <TextInput value={search} onChangeText={value=>{setSearch(value);if(value.trim())setExpanded(true);}} placeholder="Αναζήτηση περιοχής…"
+     placeholderTextColor={Colors.subtle} style={s.input} autoCapitalize="none"
+     accessibilityLabel="Αναζήτηση γειτονιάς"/>
+    {search?<Pressable onPress={()=>setSearch('')} accessibilityRole="button" accessibilityLabel="Καθαρισμός περιοχής">
+      <Ionicons name="close-circle" size={18} color={Colors.muted}/>
+     </Pressable>:null}
+   </View>
+
   <Text style={s.groupHeading}>{gps?'Οι 7 κοντινότερες περιοχές σου':'7 περιοχές κοντά στην επιλεγμένη περιοχή'}</Text>
   <View style={s.chips}>{nearFiltered.map(chip)}</View>
   <Pressable onPress={()=>setExpanded(v=>!v)} style={s.showAll} accessibilityRole="button"
@@ -63,15 +74,6 @@ export function DiscoverAreaPicker({area,onChange}:Props){
    <Ionicons name={expanded?'chevron-up':'chevron-down'} size={16} color={Colors.violet}/>
   </Pressable>
   {expanded?<View style={s.expanded}>
-   <View style={s.search}>
-    <Ionicons name="search-outline" color={Colors.violet} size={18}/>
-    <TextInput value={search} onChangeText={setSearch} placeholder="Αναζήτηση περιοχής…"
-     placeholderTextColor={Colors.subtle} style={s.input} autoCapitalize="none"
-     accessibilityLabel="Αναζήτηση γειτονιάς"/>
-    {search?<Pressable onPress={()=>setSearch('')} accessibilityRole="button" accessibilityLabel="Καθαρισμός περιοχής">
-      <Ionicons name="close-circle" size={18} color={Colors.muted}/>
-     </Pressable>:null}
-   </View>
    {groups.map(({region,areas})=>{
     const open=Boolean(openGroups[region])||Boolean(query);
     return <View key={region} style={s.group}>

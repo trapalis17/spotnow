@@ -1,6 +1,8 @@
+import {LanguagePicker} from '../components/LanguagePicker';
+import {LocalizedText as Text} from '../lib/language';
 import {useLocalSearchParams,useRouter} from 'expo-router';
 import {useEffect,useRef,useState} from 'react';
-import {Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
+import {Pressable,ScrollView,StyleSheet,View} from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import {PreferenceChip} from '@/components/PreferenceChip';
 import {OnboardingLocationPreferences} from '@/components/OnboardingLocationPreferences';
@@ -23,7 +25,7 @@ export default function OnboardingScreen(){
  const router=useRouter();
  const params=useLocalSearchParams<{mode?:string;from?:string}>();
  const editing=params.mode==='edit';
- const returnTo=params.from==='for-you'?('/(tabs)/for-you' as const):('/(tabs)/profile' as const);
+ const returnTo=params.from==='for-you'?('/(tabs)/for-you' as const):params.from==='discover'?('/(tabs)' as const):('/(tabs)/profile' as const);
  const [page,setPage]=useState(0);
  const [saving,setSaving]=useState(false);
  const [saveError,setSaveError]=useState('');
@@ -49,6 +51,7 @@ export default function OnboardingScreen(){
     <Text style={s.logo}>spot<Text style={{color:Colors.violet}}>now✳</Text></Text>
     {editing?<Pressable onPress={()=>router.replace(returnTo)} accessibilityRole="button"><Ionicons name="close" color={Colors.text} size={24}/></Pressable>:null}
    </View>
+   {page===0?<LanguagePicker/>:null}
    <View style={s.progressHeader}><Text style={s.kicker}>{editing?'EDIT YOUR VIBE':'LET’S GET TO KNOW YOU'}</Text><Text style={s.counter}>0{page+1} / 03</Text></View>
    <View style={s.progress}>{[0,1,2].map(i=><View key={i} style={[s.progressSegment,i<=page&&s.progressOn]}/>)}</View>
    <Text style={s.title}>{steps[page].headline}</Text>

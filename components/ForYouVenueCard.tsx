@@ -1,4 +1,5 @@
-import {ImageBackground,Pressable,StyleSheet,Text,View} from 'react-native';
+import {LocalizedText as Text} from '../lib/language';
+import {ImageBackground,Pressable,StyleSheet,View} from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import {LinearGradient} from 'expo-linear-gradient';
 import type {ForYouMatch} from '../lib/for-you';
