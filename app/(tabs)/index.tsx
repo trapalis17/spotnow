@@ -1,4 +1,4 @@
-import {useCallback,useState} from 'react';
+import {useCallback,useRef,useState} from 'react';
 import {useFocusEffect,useRouter} from 'expo-router';
 import {Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -10,6 +10,9 @@ import {getDailyVenueSwipeState} from '../../lib/storage';
 import {Colors,Gradients,Spacing,Radius,Type} from '../../constants/theme';
 import {useSearchArea} from '../../hooks/useSearchArea';
 
+import {OccasionPicker} from '../../components/OccasionPicker';
+import type {Occasion} from '../../lib/occasion';
+
 type Category='all'|'cafe'|'restaurant'|'bar';
 const categories:{id:Category;name:string;icon:'apps-outline'|'cafe-outline'|'restaurant-outline'|'wine-outline'}[]=[
  {id:'all',name:'Όλα',icon:'apps-outline'}, {id:'cafe',name:'Καφές',icon:'cafe-outline'},
@@ -18,6 +21,10 @@ const categories:{id:Category;name:string;icon:'apps-outline'|'cafe-outline'|'re
 export default function DiscoverScreen(){
  const router=useRouter();
  const {area,changeArea}=useSearchArea();
+ const scrollRef=useRef<ScrollView>(null);
+ const [occasion,setOccasion]=useState<Occasion>('all');
+ const [budgetOnly,setBudgetOnly]=useState(false);
+ const [outdoorOnly,setOutdoorOnly]=useState(false);
  const [category,setCategory]=useState<Category>('all');
  const [query,setQuery]=useState('');
  const [mode,setMode]=useState<'list'|'map'>('list');
@@ -27,14 +34,15 @@ export default function DiscoverScreen(){
  const refreshTaste=()=>getDailyVenueSwipeState().then(x=>setTasteCount(Object.keys(x.votes).length)).catch(()=>undefined);
  useFocusEffect(useCallback(()=>{refreshTaste();},[]));
  const openTaste=(view:'cards'|'dna')=>{setTasteView(view);setTasteOpen(true);};
- return <ScrollView style={s.page} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+ return <ScrollView ref={scrollRef} style={s.page} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
    <View style={s.topBar}>
-     <Text style={s.logo}>spot<Text style={{color:Colors.violet}}>now✳</Text></Text>
+     <Pressable onPress={()=>scrollRef.current?.scrollTo({y:0,animated:true})} accessibilityRole="button" accessibilityLabel="Επιστροφή στην αρχική"><Text style={s.logo}>spot<Text style={{color:Colors.violet}}>now✳</Text></Text></Pressable>
      <Pressable onPress={()=>router.push('/(tabs)/profile')} style={s.avatar} accessibilityRole="button" accessibilityLabel="Άνοιγμα προφίλ"><Ionicons name="person-outline" size={20} color={Colors.violet}/></Pressable>
    </View>
    <Text style={s.kicker}>DISCOVER YOUR NEXT FAVORITE</Text>
    <Text style={s.title}>Βρες το επόμενο<Text style={{color:Colors.violet}}> spot σου.</Text></Text>
-   <Text style={s.subtitle}>Μέρη που ταιριάζουν στο δικό σου vibe.</Text>
+   <Text style={s.subtitle}>Discover: αναζήτησε ελεύθερα μέρη με περιοχή και φίλτρα. Για προσωπικές προτάσεις, πήγαινε στο For You.</Text>
+   <DiscoverAreaPicker area={area} onChange={changeArea}/>
    <LinearGradient colors={Gradients.secondary} start={{x:0,y:0}} end={{x:1,y:1}} style={s.swipeCard}>
      <View style={s.swipeTop}><View style={s.swipeIcon}><Ionicons name="heart-outline" size={21} color={Colors.limeInk}/></View>
        <Text style={s.swipeEyebrow}>VIBE SWIPE</Text><Text style={s.swipeCounter}>{tasteCount} rated</Text>
@@ -58,14 +66,19 @@ export default function DiscoverScreen(){
        <Text style={[s.categoryText,category===c.id&&s.selectedText]}>{c.name}</Text>
      </Pressable>)}
    </ScrollView>
-   <DiscoverAreaPicker area={area} onChange={changeArea}/>
+   <OccasionPicker value={occasion} onChange={setOccasion}/>
+   <View style={{flexDirection:'row',flexWrap:'wrap',gap:8,marginBottom:15}}>
+    <Pressable onPress={()=>setBudgetOnly(v=>!v)} accessibilityRole="button" accessibilityState={{selected:budgetOnly}} style={[s.category,budgetOnly&&s.categorySelected]}><Text style={[s.categoryText,budgetOnly&&s.selectedText]}>Στο budget μου</Text></Pressable>
+    <Pressable onPress={()=>setOutdoorOnly(v=>!v)} accessibilityRole="button" accessibilityState={{selected:outdoorOnly}} style={[s.category,outdoorOnly&&s.categorySelected]}><Text style={[s.categoryText,outdoorOnly&&s.selectedText]}>Εξωτερικός χώρος</Text></Pressable>
+    <Pressable onPress={()=>router.push({pathname:'/onboarding',params:{mode:'edit',from:'discover'}})} accessibilityRole="button" style={s.category}><Ionicons name="options-outline" size={16} color={Colors.violet}/><Text style={s.categoryText}>Προτιμήσεις</Text></Pressable>
+   </View>
    <View style={s.resultsHead}><Text style={s.sectionTitle}>Spots to explore</Text>
     <View style={s.mode}>
       <Pressable style={[s.modeButton,mode==='list'&&s.modeSelected]} onPress={()=>setMode('list')} accessibilityRole="button"><Ionicons name="list-outline" size={19} color={mode==='list'?Colors.violet:Colors.muted}/></Pressable>
       <Pressable style={[s.modeButton,mode==='map'&&s.modeSelected]} onPress={()=>setMode('map')} accessibilityRole="button"><Ionicons name="map-outline" size={19} color={mode==='map'?Colors.violet:Colors.muted}/></Pressable>
     </View>
    </View>
-   <GooglePlacesResults area={area} query={query} filter={category} compact={mode==='list'} mapMode={mode==='map'} hideHeading/>
+   <GooglePlacesResults area={area} query={query} filter={category} compact={mode==='list'} mapMode={mode==='map'} hideHeading browse occasion={occasion} budgetOnly={budgetOnly} outdoorOnly={outdoorOnly}/>
    <TasteConceptModal visible={tasteOpen} initialView={tasteView} onClose={()=>{setTasteOpen(false);refreshTaste();}}/>
  </ScrollView>;
 }

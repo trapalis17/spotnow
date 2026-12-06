@@ -18,7 +18,7 @@ export default function TabLayout(){
  if(session==='checking')return <View style={{flex:1,alignItems:'center',justifyContent:'center',backgroundColor:Colors.background}}>
   <ActivityIndicator color={Colors.violet}/>
  </View>;
- if(session==='signed-out')return <Redirect href="/"/>;
+ if(session==='signed-out')return <Redirect href="/login"/>;
  return <Tabs screenOptions={{
    headerShown:false,tabBarActiveTintColor:Colors.violet,tabBarInactiveTintColor:Colors.muted,
    tabBarLabelStyle:{fontWeight:'800',fontSize:11,marginTop:3},

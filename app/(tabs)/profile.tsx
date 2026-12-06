@@ -110,13 +110,13 @@ export default function ProfileScreen(){
  };
  const logout=async()=>{
   if(busy)return;setBusy(true);setError('');
-  try{await clearUser();router.replace('/');}
+  try{await clearUser();router.replace('/login');}
   catch{setError('Δεν ολοκληρώθηκε η αποσύνδεση.');}
   finally{setBusy(false);}
  };
  return <ScrollView style={s.page} contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
   <View style={s.top}>
-   <Text style={s.logo}>spot<Text style={{color:Colors.lavender}}>now✳</Text></Text>
+   <Pressable onPress={()=>router.navigate('/(tabs)')} accessibilityRole="button" accessibilityLabel="Επιστροφή στην αρχική"><Text style={s.logo}>spot<Text style={{color:Colors.lavender}}>now✳</Text></Text></Pressable>
    <Pressable onPress={edit} accessibilityRole="button" accessibilityLabel="Επεξεργασία προτιμήσεων" style={s.topAction}>
     <Ionicons name="options-outline" color={Colors.violet} size={21}/>
    </Pressable>
@@ -194,7 +194,7 @@ export default function ProfileScreen(){
 
   <View style={s.section}>
    <View><Text style={s.sectionTitle}>My preferences</Text><Text style={s.sectionCaption}>What makes a place feel right.</Text></View>
-   <Pressable onPress={edit} accessibilityRole="button" style={s.editPill}><Text style={s.editText}>Edit</Text><Ionicons name="arrow-forward" size={15} color={Colors.violet}/></Pressable>
+   <Pressable onPress={edit} accessibilityRole="button" style={s.editPill}><Text style={s.editText}>Αλλαγή προτιμήσεων</Text><Ionicons name="arrow-forward" size={15} color={Colors.violet}/></Pressable>
   </View>
   <View style={s.prefCard}>
    <View style={s.infoRow}>

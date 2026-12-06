@@ -9,6 +9,7 @@ import { getDemoPlaceById } from '../lib/demo-places';
 import type { GooglePlace } from '../lib/google-places';
 import { inferPlaceVibe } from '../lib/place-intelligence';
 import { getSavedVenueIds, toggleSavedVenue, getVisitFeedback, saveVisitFeedback, type VisitFeedback } from '../lib/storage';
+import {DemoVenueInteractions} from '../components/DemoVenueInteractions';
 import { GooglePinsMap } from '../components/GooglePinsMap';
 
 const priceText:Record<string,string>={
@@ -48,14 +49,14 @@ export default function GoogleVenueProfile(){
   setPlace(mock);
   setError(mock?'':'Δεν βρέθηκε το demo κατάστημα.');
   setLoading(false);
-  setShowHours(false);setShowMap(false);
+  setShowHours(true);setShowMap(false);
   getSavedVenueIds().then(ids=>setSaved(ids.includes('google-'+placeId))).catch(()=>undefined);
   getVisitFeedback().then(items=>setVisitFeedback(items[placeId]??null)).catch(()=>undefined);
  },[id,retry]);
  const open=(_url?:string|null)=>{Alert.alert('Demo preview','Οι οδηγίες και τα εξωτερικά links θα συνδεθούν σε επόμενο στάδιο.');};
  const vibe=place?inferPlaceVibe(place):null;
  const amenities=place?amenityKeys.filter(({key})=>place[key]===true):[];
- const photo: string | null = null;
+ const photo: string | null = place?.demoPhoto??null;
  const googleDirections=place?directionsUrl(place):null;
  return <ScrollView style={styles.page} contentContainerStyle={styles.content}>
   {loading?<View style={styles.loading}><ActivityIndicator color={Colors.violet} size="large"/><Text style={styles.message}>Φορτώνουμε το μαγαζί…</Text></View>:null}
@@ -84,7 +85,7 @@ export default function GoogleVenueProfile(){
      </Pressable>
     </View>
     <View style={styles.heroBottom}>
-     <View style={styles.categoryBadge}><Text style={styles.categoryBadgeText}>{categoryName(place.category)}</Text></View>
+     <View style={styles.categoryBadge}><Text style={styles.categoryBadgeText}>{categoryName(place.category)} · DEMO</Text></View>
      <Text style={styles.name}>{place.name}</Text>
      <View style={styles.heroAddressRow}>
        <Ionicons name="location-outline" size={16} color="#fff"/>
@@ -100,7 +101,9 @@ export default function GoogleVenueProfile(){
    </View>:null}
 
    <View style={styles.main}>
+    <Text style={styles.googleCredit}>Εικονικό κατάστημα · ενδεικτική φωτογραφία και πληροφορίες.</Text>
     <View style={styles.facts}>
+     {place.demoBudget!==undefined?<View style={styles.fact}><Ionicons name="wallet-outline" size={17} color={Colors.violet}/><Text style={styles.factValue}>~{place.demoBudget}€ / άτομο</Text></View>:null}
      {place.rating!==undefined?<View style={styles.fact}>
        <Ionicons name="star" size={17} color="#C9AF6E"/>
        <Text style={styles.factValue}>{place.rating.toFixed(1)}</Text>
@@ -121,16 +124,18 @@ export default function GoogleVenueProfile(){
        <Ionicons name="navigate" size={19} color="#fff"/>
        <Text style={styles.primaryText}>Οδηγίες</Text>
      </Pressable>
-     {place.phone?<Pressable onPress={()=>Alert.alert('Demo preview','Η κλήση είναι ανενεργή στο πρωτότυπο.')} style={styles.outlineAction}>
+     {<Pressable onPress={()=>Alert.alert('Δοκιμαστική κλήση','Εικονικό κατάστημα — δεν υπάρχει πραγματικός τηλεφωνικός αριθμός.')} style={styles.outlineAction}>
        <Ionicons name="call-outline" size={19} color={Colors.violet}/>
        <Text style={styles.outlineText}>Κλήση</Text>
-     </Pressable>:null}
+     </Pressable>}
      {place.website&&safeWeb(place.website)?<Pressable onPress={()=>open(place.website)} style={styles.outlineAction}>
        <Ionicons name="globe-outline" size={19} color={Colors.violet}/>
        <Text style={styles.outlineText}>Website</Text>
      </Pressable>:null}
     </View>
 
+    <View style={styles.section}><Text style={styles.sectionTitle}>Τηλέφωνο</Text><Text style={styles.hourText}>+30 210 XXX XXXX (ενδεικτικό)</Text></View>
+    <DemoVenueInteractions key={place.id} placeId={place.id} venueName={place.name}/>
     <LinearGradient colors={['#F0EAFE','#FBF9FF']} style={styles.vibePanel}>
      <View style={styles.panelIcon}><Ionicons name="sparkles" size={22} color={Colors.violet}/></View>
      <Text style={styles.panelTitle}>The vibe</Text>
@@ -156,7 +161,7 @@ export default function GoogleVenueProfile(){
 
     {place.weekdayDescriptions?.length?<View style={styles.section}>
       <Pressable style={styles.sectionToggle} onPress={()=>setShowHours(v=>!v)} accessibilityRole="button" accessibilityState={{expanded:showHours}}>
-       <View style={styles.sectionToggleLabel}><Ionicons name="time-outline" size={21} color={Colors.violet}/><Text style={styles.sectionTitle}>Opening hours</Text></View>
+       <View style={styles.sectionToggleLabel}><Ionicons name="time-outline" size={21} color={Colors.violet}/><Text style={styles.sectionTitle}>Ενδεικτικό ωράριο</Text></View>
        <Ionicons name={showHours?'chevron-up':'chevron-down'} size={20} color={Colors.text}/>
       </Pressable>
       {showHours?<View style={styles.hours}>{place.weekdayDescriptions.map((line,i)=>

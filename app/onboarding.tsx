@@ -23,7 +23,7 @@ export default function OnboardingScreen(){
  const router=useRouter();
  const params=useLocalSearchParams<{mode?:string;from?:string}>();
  const editing=params.mode==='edit';
- const returnTo=params.from==='for-you'?('/(tabs)/for-you' as const):('/(tabs)/profile' as const);
+ const returnTo=params.from==='for-you'?('/(tabs)/for-you' as const):params.from==='discover'?('/(tabs)' as const):('/(tabs)/profile' as const);
  const [page,setPage]=useState(0);
  const [saving,setSaving]=useState(false);
  const [saveError,setSaveError]=useState('');

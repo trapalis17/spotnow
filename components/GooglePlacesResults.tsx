@@ -14,9 +14,11 @@ import { GoogleVenueCard } from './GoogleVenueCard';
 import { GooglePinsMap } from './GooglePinsMap';
 import { Colors } from '../constants/theme';
 import type {TasteFeedback} from '../lib/vibe-dna';
+import {matchesOccasion,type Occasion} from '../lib/occasion';
+import {distanceKm} from '../lib/places';
 type Filter='all'|'cafe'|'restaurant'|'bar';
-export function GooglePlacesResults({area,compact=false,prompt='',query='',filter='all',mapMode=false,swipeMode=false,hideHeading=false,tasteFeedback={}}:{
- area:SearchArea;compact?:boolean;prompt?:string;query?:string;filter?:Filter;mapMode?:boolean;swipeMode?:boolean;hideHeading?:boolean;tasteFeedback?:TasteFeedback;
+export function GooglePlacesResults({area,compact=false,prompt='',query='',filter='all',mapMode=false,swipeMode=false,hideHeading=false,tasteFeedback={},browse=false,occasion='all',budgetOnly=false,outdoorOnly=false}:{
+ area:SearchArea;compact?:boolean;prompt?:string;query?:string;filter?:Filter;mapMode?:boolean;swipeMode?:boolean;hideHeading?:boolean;tasteFeedback?:TasteFeedback;browse?:boolean;occasion?:Occasion;budgetOnly?:boolean;outdoorOnly?:boolean;
 }){
  const router=useRouter();
  const {places,loading,error}=useGooglePlaces(area);
@@ -30,12 +32,12 @@ export function GooglePlacesResults({area,compact=false,prompt='',query='',filte
    getSavedVenueIds().then(setSavedIds).catch(()=>undefined);
    getSwipeFeedback().then(f=>{feedbackRef.current=f;setFeedback(f);}).catch(()=>undefined);
  },[]));
- const ranked=useMemo(()=>rankGooglePlaces(places,preferences,prompt,area,tasteFeedback).filter(x=>
-   (filter==='all'||x.place.category===filter)&&
+ const ranked=useMemo(()=>rankGooglePlaces(places,browse?null:preferences,prompt,area,browse?{}:tasteFeedback).filter(x=>
+   (filter==='all'||x.place.category===filter)&&matchesOccasion(x.place,occasion)&&(!outdoorOnly||x.place.outdoorSeating===true)&&(!budgetOnly||!preferences||preferences.budget>=60||(x.place.demoBudget!==undefined&&x.place.demoBudget<=preferences.budget))&&
    (!query||[x.place.name,x.place.address??'',...x.vibe.tags].join(' ').toLocaleLowerCase('el-GR').includes(query.toLocaleLowerCase('el-GR')))
- ),[places,preferences,prompt,area,filter,query,tasteFeedback]);
+ ),[places,preferences,prompt,area,filter,query,tasteFeedback,browse,occasion,budgetOnly,outdoorOnly]);
  const personalized=useMemo(()=>personalizeMatches(ranked,feedback),[ranked,feedback]);
- const recommended=useMemo(()=>personalized.filter(x=>feedback[x.place.id]!=='pass'),[personalized,feedback]);
+ const recommended=useMemo(()=>browse?[...ranked].sort((a,b)=>distanceKm(area,a.place)-distanceKm(area,b.place)):personalized.filter(x=>feedback[x.place.id]!=='pass'),[browse,ranked,area,personalized,feedback]);
  const shown=compact&&!expanded?recommended.slice(0,7):recommended;
  const open=(id:string)=>router.push({pathname:'/google-venue',params:{id}});
  const save=async(id:string)=>setSavedIds(await toggleSavedVenue('google-'+id));
