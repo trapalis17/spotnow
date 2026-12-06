@@ -14,10 +14,10 @@ import {useSearchArea} from '../../hooks/useSearchArea';
 import {OccasionPicker} from '../../components/OccasionPicker';
 import type {Occasion} from '../../lib/occasion';
 
-type Category='all'|'cafe'|'restaurant'|'bar';
+type Category='all'|'cafe'|'restaurant'|'bar'|'brunch';
 const categories:{id:Category;name:string;icon:'apps-outline'|'cafe-outline'|'restaurant-outline'|'wine-outline'}[]=[
  {id:'all',name:'Όλα',icon:'apps-outline'}, {id:'cafe',name:'Καφές',icon:'cafe-outline'},
- {id:'restaurant',name:'Φαγητό',icon:'restaurant-outline'},{id:'bar',name:'Ποτό',icon:'wine-outline'}
+ {id:'restaurant',name:'Φαγητό',icon:'restaurant-outline'},{id:'bar',name:'Ποτό',icon:'wine-outline'},{id:'brunch',name:'Brunch',icon:'cafe-outline'}
 ];
 export default function DiscoverScreen(){
  const router=useRouter();
@@ -60,13 +60,14 @@ export default function DiscoverScreen(){
      <TextInput value={query} onChangeText={setQuery} style={s.input} placeholder="Όνομα, brunch, ήσυχο καφέ…" placeholderTextColor={Colors.subtle} returnKeyType="search" accessibilityLabel="Αναζήτηση μαγαζιών"/>
      {query?<Pressable onPress={()=>setQuery('')} accessibilityRole="button" accessibilityLabel="Καθαρισμός"><Ionicons name="close-circle" size={20} color={Colors.muted}/></Pressable>:null}
    </View>
-   <View style={s.sectionRow}><View><Text style={s.sectionTitle}>Βρες το μέρος σου</Text><Text style={s.sectionCaption}>Προσαρμόζεις τις επιλογές σου</Text></View></View>
-   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.categories}>
+   <View style={s.sectionRow}><View style={{flex:1}}><Text style={s.sectionTitle}>Βρες το μέρος σου</Text><Text style={s.sectionCaption}>Συνδύασε φίλτρα από διαφορετικές ενότητες.</Text></View><Pressable onPress={()=>{setCategory('all');setOccasion([]);setBudgetOnly(false);setOutdoorOnly(false);}} accessibilityRole="button"><Text style={s.textLink}>Καθαρισμός φίλτρων</Text></Pressable></View>
+   <Text style={{fontSize:15,fontWeight:'900',color:Colors.text,marginBottom:8}}>Τι ψάχνεις;</Text>
+   <View style={[s.categories,{flexDirection:'row',flexWrap:'wrap'}]}>
      {categories.map(c=><Pressable key={c.id} onPress={()=>setCategory(c.id)} accessibilityRole="button" accessibilityState={{selected:category===c.id}} style={[s.category,category===c.id&&s.categorySelected]}>
        {category===c.id?<LinearGradient colors={Gradients.primary} style={StyleSheet.absoluteFill} pointerEvents="none"/>:null}<Ionicons name={c.icon} size={16} color={category===c.id?'#fff':Colors.violet}/>
        <Text style={[s.categoryText,category===c.id&&s.selectedText]}>{c.name}</Text>
      </Pressable>)}
-   </ScrollView>
+   </View>
    <OccasionPicker value={occasion} onChange={setOccasion}/>
    <View style={{flexDirection:'row',flexWrap:'wrap',gap:8,marginBottom:15}}>
     <Pressable onPress={()=>setBudgetOnly(v=>!v)} accessibilityRole="button" accessibilityState={{selected:budgetOnly}} style={[s.category,budgetOnly&&s.categorySelected]}><Text style={[s.categoryText,budgetOnly&&s.selectedText]}>Στο budget μου</Text></Pressable>

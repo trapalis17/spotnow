@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {matchesOccasion,matchesOccasions,toggleOccasion} from '../lib/occasion';
+import {matchesOccasion,matchesOccasions,matchesDiscoverOccasions,toggleOccasion} from '../lib/occasion';
 import {getDemoPlaces} from '../lib/demo-places';
 import {DEFAULT_AREA} from '../lib/places';
 test('occasion filters match meaningful subsets of demo venues',()=>{
@@ -21,4 +21,13 @@ test('occasion chips combine with AND and reset independently',()=>{
  assert.ok(result.length>0&&result.every(x=>matchesOccasion(x,'date')&&matchesOccasion(x,'night')));
  assert.deepEqual(toggleOccasion(selected,'date'),['night']);
  assert.deepEqual(toggleOccasion(selected,'all'),[]);
+});
+
+test('Discover groups combine activity and company; alternatives within each group use OR',()=>{
+ const venues=getDemoPlaces(DEFAULT_AREA);
+ const dateNight=venues.filter(p=>matchesDiscoverOccasions(p,['night','date']));
+ assert.ok(dateNight.length>0&&dateNight.every(p=>matchesOccasion(p,'night')&&matchesOccasion(p,'date')));
+ const friendsCoffee=venues.filter(p=>p.category==='cafe'&&matchesDiscoverOccasions(p,['friends']));
+ assert.ok(friendsCoffee.length>0&&friendsCoffee.every(p=>matchesOccasion(p,'friends')));
+ assert.deepEqual(venues.filter(p=>matchesDiscoverOccasions(p,['night','study','solo'])),venues.filter(p=>(matchesOccasion(p,'night')||matchesOccasion(p,'study'))&&matchesOccasion(p,'solo')));
 });

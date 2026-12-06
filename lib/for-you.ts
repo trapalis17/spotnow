@@ -4,6 +4,7 @@ import type {SearchArea} from './places';
 import type {TasteFeedback,TasteTag} from './vibe-dna';
 import {rankGooglePlaces,type PlaceMatch} from './place-intelligence';
 import {getTasteMatchAdjustment} from './vibe-dna';
+import {getDailyVenueMatchAdjustment} from './daily-venue-swipe';
 import {canonicalArea} from './attica-neighborhoods';
 import {distanceKm} from './places';
 import {getDemoPlaceById} from './demo-places';
@@ -64,9 +65,9 @@ export function tastesFromSignup(preferences:UserPreferences):TasteTag[]{
 
 export function getForYouMatches(
  places:GooglePlace[],preferences:UserPreferences,area:SearchArea,
- votes:TasteFeedback,savedIds:readonly string[]=[],visitFeedback:Record<string,VisitFeedback>={}
+ votes:TasteFeedback,savedIds:readonly string[]=[],visitFeedback:Record<string,VisitFeedback>={},venueVotes:TasteFeedback={}
 ):ForYouMatch[]{
- const baseline=rankGooglePlaces(places,preferences,'',area,votes);
+ const baseline=rankGooglePlaces(places,preferences,'',area,venueVotes);
  const wanted=new Set(tastesFromSignup(preferences));
  const preferredAreas=new Set(preferences.neighborhoods.map(n=>fold(canonicalArea(n))));
  const saved=new Set(savedIds);
@@ -83,7 +84,9 @@ export function getForYouMatches(
    const preferredArea=preferredAreas.has(fold(areaLabel));
    const tags=place.tasteTags??[];
    const shared=[...new Set(tags.filter(tag=>wanted.has(tag)))];
-   const dna=getTasteMatchAdjustment(tags,votes);
+   const legacyDna=getTasteMatchAdjustment(tags,votes);
+   const dailyDna=getDailyVenueMatchAdjustment(tags,venueVotes);
+   const dna={delta:legacyDna.delta+dailyDna.delta};
    const nearbyKm=distanceKm(area,place);
    const inBudget=preferences.budget>=60||place.demoBudget===undefined||place.demoBudget<=preferences.budget;
    const isLiked=saved.has('google-'+place.id);
@@ -98,20 +101,20 @@ export function getForYouMatches(
    // Match % measures demo taste affinity ONLY; area, budget, distance and favorites rank separately.
    const validTags=tags.filter(tag=>wanted.has(tag));
    const learnedTags=tags.filter(tag=>Math.abs(dna.delta)>0);
-   const tasteEvidence=wanted.size+Object.keys(votes).length+Object.keys(visitFeedback).length;
+   const tasteEvidence=wanted.size+Object.keys(votes).length+Object.keys(venueVotes).length+Object.keys(visitFeedback).length;
    const visitDelta=Math.max(-15,Math.min(15,Math.round(tags.reduce((acc,t)=>acc+(visitTags[t]??0),0)*9)));
    if(visitDelta>0)reasons.push('Μοιάζει με μέρη που αξιολόγησες θετικά');
    const score=tasteEvidence===0||tags.length===0?0:Math.max(20,Math.min(95,Math.round(
      50+validTags.length*8+Math.max(-25,Math.min(25,dna.delta))+visitDelta
    )));
-   const meaningfulSwipes=Object.values(votes).filter(x=>x!=='skip').length;
+   const meaningfulSwipes=Object.values({...votes,...venueVotes}).filter(x=>x!=='skip').length;
    const matchConfidence:ForYouMatch['matchConfidence']=tasteEvidence===0||tags.length<2?'low':meaningfulSwipes>=8&&tags.length>=4?'high':'medium';
    const rankBoost=(preferredArea?15:0)+(inBudget?9:-15)+Math.max(0,12-Math.round(nearbyKm*1.6))+(isLiked?4:0);
    return {
      ...match,score,matchConfidence,rankScore:score+rankBoost,areaLabel,nearbyKm,inBudget,preferredArea,isLiked,
      tasteReasons:reasons.slice(0,3),tasteTags:tags
    };
- }).filter(item=>votes[item.place.id]!=='dislike')
+ }).filter(item=>votes[item.place.id]!=='dislike'&&venueVotes[item.place.id]!=='dislike')
    .sort((a,b)=>b.rankScore-a.rankScore||a.nearbyKm-b.nearbyKm||a.place.name.localeCompare(b.place.name));
 }
 

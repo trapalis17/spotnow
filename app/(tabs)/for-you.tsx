@@ -8,34 +8,21 @@ import {Colors,Gradients,Spacing,Radius,Type} from '../../constants/theme';
 import {ForYouVenueCard} from '../../components/ForYouVenueCard';
 import {getDemoEvents,trackDemoEvent,type DemoEvent} from '../../lib/demo-analytics';
 import {getDemoPlaces} from '../../lib/demo-places';
-import {getForYouMatches,filterForYouMatches,curateForYouSections,type ForYouCategory} from '../../lib/for-you';
+import {getForYouMatches,curateForYouSections} from '../../lib/for-you';
 import {getDnaSummary,type TasteFeedback} from '../../lib/vibe-dna';
 import {getDailyVenueDnaSummary} from '../../lib/daily-venue-swipe';
 import {predictNextVenue} from '../../lib/predictive-mood';
-import {DEFAULT_AREA,getSelectedArea,type SearchArea} from '../../lib/places';
+import {DEFAULT_AREA,getNeighborhoodSearchArea} from '../../lib/places';
 import {defaultPreferences,getTasteFeedback,getPreferences,getSavedVenueIds,getUser,toggleSavedVenue,getVisitFeedback,getDailyVenueSwipeState,type VisitFeedback} from '../../lib/storage';
 import type {UserPreferences,UserProfile} from '../../types';
 
-import {OccasionPicker} from '../../components/OccasionPicker';
-import {matchesOccasions,type Occasion} from '../../lib/occasion';
-
-const categories:{id:ForYouCategory;label:string}[]=[
- {id:'all',label:'All vibes'},{id:'cafe',label:'Coffee'},
- {id:'restaurant',label:'Food'},{id:'bar',label:'Drinks'}
-];
 export default function ForYouScreen(){
  const router=useRouter();
  const [preferences,setPreferences]=useState<UserPreferences>(defaultPreferences);
  const [taste,setTaste]=useState<TasteFeedback>({});
- const [area,setArea]=useState<SearchArea>(DEFAULT_AREA);
  const [user,setUser]=useState<UserProfile|null>(null);
  const [savedIds,setSavedIds]=useState<string[]>([]);
  const [visits,setVisits]=useState<Record<string,VisitFeedback>>({});
- const [occasion,setOccasion]=useState<Occasion[]>([]);
- const [outdoorOnly,setOutdoorOnly]=useState(false);
- const [category,setCategory]=useState<ForYouCategory>('all');
- const [budgetOnly,setBudgetOnly]=useState(false);
- const [onlyMyAreas,setOnlyMyAreas]=useState(false);
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState('');
  const [events,setEvents]=useState<DemoEvent[]>([]);
@@ -44,18 +31,19 @@ export default function ForYouScreen(){
  const saveLock=useRef(new Set<string>());
  useFocusEffect(useCallback(()=>{
   let active=true;setLoading(true);setError('');setLocalNow(new Date());
-  Promise.all([getPreferences(),getTasteFeedback(),getSelectedArea(),getSavedVenueIds(),getUser(),getVisitFeedback(),getDemoEvents(),getDailyVenueSwipeState()])
-   .then(([p,t,a,s,u,v,e,deck])=>{if(active){setPreferences(p);setTaste(t);setArea(a);setSavedIds(s);setUser(u);setVisits(v);setEvents(e);setVenueVotes(deck.votes);}})
+  Promise.all([getPreferences(),getTasteFeedback(),getSavedVenueIds(),getUser(),getVisitFeedback(),getDemoEvents(),getDailyVenueSwipeState()])
+   .then(([p,t,s,u,v,e,deck])=>{if(active){setPreferences(p);setTaste(t);setSavedIds(s);setUser(u);setVisits(v);setEvents(e);setVenueVotes(deck.votes);}})
    .catch(()=>{if(active)setError('Δεν φορτώθηκαν όλες οι επιλογές. Εμφανίζονται τα διαθέσιμα demo δεδομένα.');})
    .finally(()=>{if(active)setLoading(false);});
   return ()=>{active=false;};
  },[]));
- const places=useMemo(()=>getDemoPlaces(area),[area]);
- const matches=useMemo(()=>getForYouMatches(places,preferences,area,taste,savedIds,visits),[places,preferences,area,taste,savedIds,visits]);
+ // Discover's manual area and filters never control the personalized feed.
+ const area=useMemo(()=>getNeighborhoodSearchArea(preferences.neighborhoods[0]??'')??DEFAULT_AREA,[preferences.neighborhoods]);
+ const places=useMemo(()=>getDemoPlaces(DEFAULT_AREA),[]);
+ const matches=useMemo(()=>getForYouMatches(places,preferences,area,taste,savedIds,visits,venueVotes),[places,preferences,area,taste,savedIds,visits,venueVotes]);
  const prediction=useMemo(()=>predictNextVenue(localNow,matches,preferences,taste,savedIds,visits,venueVotes,events),
   [localNow,matches,preferences,taste,savedIds,visits,venueVotes,events]);
- const filteredPicks=useMemo(()=>filterForYouMatches(matches,category,budgetOnly,onlyMyAreas),[matches,category,budgetOnly,onlyMyAreas]);
- const picks=useMemo(()=>filteredPicks.filter(x=>matchesOccasions(x.place,occasion)&&(!outdoorOnly||x.place.outdoorSeating===true)),[filteredPicks,occasion,outdoorOnly]);
+ const picks=matches;
  const dna=useMemo(()=>Object.keys(venueVotes).length?getDailyVenueDnaSummary(venueVotes):getDnaSummary(taste),[venueVotes,taste]);
  const sections=useMemo(()=>curateForYouSections(picks),[picks]);
  const {topPick:featured,perfect,hiddenGems,tryDifferent,more}=sections;
@@ -76,7 +64,7 @@ export default function ForYouScreen(){
   <Text style={s.kicker}>CURATED FOR {name.toUpperCase()}</Text>
   <Text style={s.title}>Your kind of<Text style={{color:Colors.violet}}> places.</Text></Text>
   <Text style={s.sub}>For You: προσωπικές προτάσεις βάσει των προτιμήσεών σου και του Vibe DNA. Για ελεύθερη αναζήτηση, πήγαινε στο Discover.</Text>
-  {category==='all'&&!budgetOnly&&!onlyMyAreas&&!outdoorOnly&&occasion.length===0?<LinearGradient colors={['#F1EAFF','#FBF9FF','#EDE5FF'] as const}
+  <LinearGradient colors={['#F1EAFF','#FBF9FF','#EDE5FF'] as const}
    start={{x:0,y:0}} end={{x:1,y:1}} style={s.moodBanner}>
    <View style={s.moodHeader}>
     <View style={s.moodLabelRow}>
@@ -118,23 +106,12 @@ export default function ForYouScreen(){
    </View>:loading?<View style={s.moodLoading}><ActivityIndicator color={Colors.violet}/>
     <Text style={s.moodLoadingText}>Finding your spot…</Text>
    </View>:<View style={s.moodLoading}><Text style={s.moodLoadingText}>No spot available right now.</Text></View>}
-  </LinearGradient>:null}
+  </LinearGradient>
   <LinearGradient colors={Gradients.secondary} style={s.dna}>
    <View style={s.dnaSymbol}><Ionicons name="finger-print-outline" size={24} color={Colors.violet}/></View>
    <View style={s.dnaContent}><Text style={s.dnaTitle}>Your Vibe DNA</Text><Text style={s.dnaSub}>{dna.meaningfulCount?dna.meaningfulCount+' taste signals · evolving':'Έτοιμο να μάθει το γούστο σου'}</Text></View>
    <Pressable style={s.dnaArrow} onPress={()=>router.push('/(tabs)')} accessibilityRole="button" accessibilityLabel="Πήγαινε στο Taste Swipe"><Ionicons name="arrow-forward" size={18} color={Colors.violet}/></Pressable>
   </LinearGradient>
-  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.filters}>
-   {categories.map(c=><Pressable key={c.id} onPress={()=>setCategory(c.id)} style={[s.chip,category===c.id&&s.chipSelected]} accessibilityRole="button" accessibilityState={{selected:category===c.id}}>{category===c.id?<LinearGradient colors={Gradients.primary} style={StyleSheet.absoluteFill} pointerEvents="none"/>:null}<Text style={[s.chipText,category===c.id&&s.chipTextOn]}>{c.label}</Text></Pressable>)}
-  </ScrollView>
-  <OccasionPicker value={occasion} onChange={setOccasion}/>
-  <View style={s.toggles}>
-   <Pressable onPress={()=>setBudgetOnly(x=>!x)} accessibilityRole="button" accessibilityState={{selected:budgetOnly}} style={[s.filterButton,budgetOnly&&s.filterOn]}><Ionicons name={budgetOnly?'checkmark-circle':'wallet-outline'} size={15} color={Colors.violet}/><Text style={s.filterText}>My budget</Text></Pressable>
-   <Pressable onPress={()=>setOnlyMyAreas(x=>!x)} accessibilityRole="button" accessibilityState={{selected:onlyMyAreas}} style={[s.filterButton,onlyMyAreas&&s.filterOn]}><Ionicons name={onlyMyAreas?'checkmark-circle':'location-outline'} size={15} color={Colors.violet}/><Text style={s.filterText}>My areas</Text></Pressable>
-   <Pressable onPress={()=>setOutdoorOnly(v=>!v)} accessibilityRole="button" accessibilityState={{selected:outdoorOnly}} style={[s.filterButton,outdoorOnly&&s.filterOn]}><Text style={s.filterText}>Έξω</Text></Pressable>
-  </View>
-  <View style={{marginBottom:12}}><Pressable onPress={()=>router.push({pathname:'/onboarding',params:{mode:'edit',from:'for-you'}})} style={[s.filterButton,{alignSelf:'flex-start'}]} accessibilityRole="button"><Ionicons name="options-outline" size={18} color={Colors.violet}/><Text style={s.filterText}>Αλλαγή προτιμήσεων</Text></Pressable>
-  </View>
   {loading?<View style={s.loading}><ActivityIndicator color={Colors.violet}/><Text style={s.hint}>Finding your next spot…</Text></View>:null}
   {error?<Text style={s.error}>{error}</Text>:null}
   {!loading&&featured?<View>
@@ -164,9 +141,9 @@ export default function ForYouScreen(){
   </View>:null}
   {!loading&&!picks.length?<View style={s.empty}>
     <Ionicons name="options-outline" size={37} color={Colors.violet}/>
-    <Text style={s.emptyTitle}>No matches with these filters</Text>
-    <Text style={s.hint}>Άνοιξε λίγο τις επιλογές σου για να δεις περισσότερα μέρη.</Text>
-    <Pressable style={s.clear} onPress={()=>{setCategory('all');setBudgetOnly(false);setOnlyMyAreas(false);setOccasion([]);setOutdoorOnly(false);}} accessibilityRole="button"><Text style={s.clearText}>Clear filters</Text></Pressable>
+    <Text style={s.emptyTitle}>No recommendations yet</Text>
+    <Text style={s.hint}>Keep swiping so we can learn your vibe.</Text>
+    <Pressable style={s.clear} onPress={()=>router.navigate('/(tabs)')} accessibilityRole="button"><Text style={s.clearText}>Go to Discover</Text></Pressable>
   </View>:null}
   <Text style={s.footer}>Demo recommendations · Φανταστικά καταστήματα. Το Hidden gems σημαίνει προτάσεις εκτός των προτιμώμενων περιοχών σου, όχι επιβεβαιωμένη δημοτικότητα.</Text>
  </ScrollView>;

@@ -15,9 +15,9 @@ import { GoogleVenueCard } from './GoogleVenueCard';
 import { GooglePinsMap } from './GooglePinsMap';
 import { Colors } from '../constants/theme';
 import type {TasteFeedback} from '../lib/vibe-dna';
-import {matchesOccasions,type Occasion} from '../lib/occasion';
+import {matchesDiscoverOccasions,type Occasion} from '../lib/occasion';
 import {distanceKm} from '../lib/places';
-type Filter='all'|'cafe'|'restaurant'|'bar';
+type Filter='all'|'cafe'|'restaurant'|'bar'|'brunch';
 export function GooglePlacesResults({area,compact=false,prompt='',query='',filter='all',mapMode=false,swipeMode=false,hideHeading=false,tasteFeedback={},browse=false,occasion=[],budgetOnly=false,outdoorOnly=false}:{
  area:SearchArea;compact?:boolean;prompt?:string;query?:string;filter?:Filter;mapMode?:boolean;swipeMode?:boolean;hideHeading?:boolean;tasteFeedback?:TasteFeedback;browse?:boolean;occasion?:Occasion[];budgetOnly?:boolean;outdoorOnly?:boolean;
 }){
@@ -34,7 +34,7 @@ export function GooglePlacesResults({area,compact=false,prompt='',query='',filte
    getSwipeFeedback().then(f=>{feedbackRef.current=f;setFeedback(f);}).catch(()=>undefined);
  },[]));
  const ranked=useMemo(()=>rankGooglePlaces(places,browse?null:preferences,prompt,area,browse?{}:tasteFeedback).filter(x=>
-   (filter==='all'||x.place.category===filter)&&matchesOccasions(x.place,occasion)&&(!outdoorOnly||x.place.outdoorSeating===true)&&(!budgetOnly||!preferences||preferences.budget>=60||(x.place.demoBudget!==undefined&&x.place.demoBudget<=preferences.budget))&&
+   (filter==='all'||(filter==='brunch'?x.place.servesBrunch===true:x.place.category===filter))&&matchesDiscoverOccasions(x.place,occasion)&&(!outdoorOnly||x.place.outdoorSeating===true)&&(!budgetOnly||!preferences||preferences.budget>=60||(x.place.demoBudget!==undefined&&x.place.demoBudget<=preferences.budget))&&
    (!query||[x.place.name,x.place.address??'',...x.vibe.tags].join(' ').toLocaleLowerCase('el-GR').includes(query.toLocaleLowerCase('el-GR')))
  ),[places,preferences,prompt,area,filter,query,tasteFeedback,browse,occasion,budgetOnly,outdoorOnly]);
  const personalized=useMemo(()=>personalizeMatches(ranked,feedback),[ranked,feedback]);
