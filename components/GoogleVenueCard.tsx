@@ -71,7 +71,7 @@ const styles=StyleSheet.create({
   shadowColor:'#3A2A65',shadowOffset:{width:0,height:6},shadowOpacity:.08,shadowRadius:17,elevation:2},
  gridCard:{width:'48.3%',borderRadius:Radius.md,marginBottom:13,
   shadowOpacity:.045,shadowRadius:10,elevation:1},
- cardLink:{flex:1},
+ cardLink:{width:'100%'},
  heartOverlay:{position:'absolute',top:15,right:15},
  smallHeartOverlay:{top:9,right:9},
  pressed:{opacity:.9,transform:[{scale:.995}]},
