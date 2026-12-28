@@ -7,23 +7,33 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import {PrimaryButton,SecondaryButton} from '../components/PrimaryButton';
 import {Colors,Spacing,Radius,Type} from '../constants/theme';
 import {defaultPreferences,setOnboarded,setPreferences,setUser} from '../lib/storage';
+import {backendEnabled,registerBackendAccount} from '../lib/backend-client';
 
 export default function RegisterScreen(){
  const router=useRouter();
- const [name,setName]=useState('');const [email,setEmail]=useState('');
+ const [name,setName]=useState('');const [email,setEmail]=useState('');const [password,setPassword]=useState('');const [partner,setPartner]=useState(false);
  const [error,setError]=useState('');const [busy,setBusy]=useState(false);
  const register=async()=>{
   if(busy)return;
   if(!name.trim()||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())){setError('Συμπλήρωσε όνομα και έγκυρο email.');return;}
+  if(backendEnabled&&password.length<12){setError('Ο κωδικός πρέπει να έχει τουλάχιστον 12 χαρακτήρες.');return;}
   setBusy(true);setError('');
   try{
+   if(backendEnabled){
+     const result=await registerBackendAccount(name.trim(),email.trim(),password,partner?'venue_owner':'user');
+     await setOnboarded(false);
+     await setPreferences(defaultPreferences);
+     await setUser({name:result.user.name,email:result.user.email,preferences:defaultPreferences});
+     router.replace('/onboarding');
+     return;
+   }
    // Create a local demo profile BEFORE collecting taste preferences.
    await setOnboarded(false);
    await setPreferences(defaultPreferences);
    await setUser({name:name.trim(),email:email.trim(),preferences:defaultPreferences});
    router.replace('/onboarding');
   }
-  catch{setError('Δεν αποθηκεύτηκε το demo προφίλ. Δοκίμασε ξανά.');}finally{setBusy(false);}
+  catch(error){setError(error instanceof Error?error.message:'Δεν ολοκληρώθηκε η εγγραφή.');}finally{setBusy(false);}
  };
  return <ScrollView style={s.page} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
   <View style={s.top}><Text style={s.brand}>spot<Text style={{color:Colors.violet}}>now✳</Text></Text></View>
@@ -37,11 +47,17 @@ export default function RegisterScreen(){
   <TextInput style={s.input} value={name} onChangeText={setName} placeholder="How should we call you?" autoCapitalize="words" placeholderTextColor={Colors.subtle}/>
   <Text style={s.label}>Email address</Text>
   <TextInput style={s.input} value={email} onChangeText={setEmail} placeholder="you@example.com" keyboardType="email-address" autoCapitalize="none" autoComplete="email" placeholderTextColor={Colors.subtle}/>
-  <View style={s.note}><Ionicons name="shield-checkmark-outline" size={19} color={Colors.violet}/><Text style={s.noteText}>Το προφίλ είναι demo. Οι επιλογές σου μένουν σε αυτή τη συσκευή.</Text></View>
+  {backendEnabled?<><Text style={s.label}>Password (12+ characters)</Text>
+    <TextInput style={s.input} value={password} onChangeText={setPassword} placeholder="Create a strong password" autoCapitalize="none" autoComplete="new-password" secureTextEntry placeholderTextColor={Colors.subtle}/>
+    <Pressable onPress={()=>setPartner(v=>!v)} accessibilityRole="checkbox" accessibilityState={{checked:partner}} style={{flexDirection:'row',alignItems:'center',gap:9,marginBottom:15}}>
+      <Ionicons name={partner?'checkbox':'square-outline'} size={23} color={Colors.violet}/>
+      <Text style={s.noteText}>Εγγραφή ως υπεύθυνος καταστήματος (απαιτείται έγκριση πριν τη δημοσίευση)</Text>
+    </Pressable></>:null}
+  <View style={s.note}><Ionicons name="shield-checkmark-outline" size={19} color={Colors.violet}/><Text style={s.noteText}>{backendEnabled?'Η εγγραφή δημιουργεί λογαριασμό στον Spotnow API. Το demo περιεχόμενο παραμένει ενδεικτικό.':'Το προφίλ είναι demo. Οι επιλογές σου μένουν σε αυτή τη συσκευή.'}</Text></View>
   {error?<Text style={s.error}>{error}</Text>:null}
   <PrimaryButton label={busy?'Creating profile…':'Create account & continue'} onPress={register}/>
   <View style={s.footer}><SecondaryButton label="Already have a profile?" onPress={()=>router.push('/login')}/></View>
-  <Text style={s.foot}>No backend · No real registration</Text>
+  <Text style={s.foot}>{backendEnabled?'Connected Spotnow API · Account registration':'No backend · No real registration'}</Text>
  </ScrollView>;
 }
 const s=StyleSheet.create({
