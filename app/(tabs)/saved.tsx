@@ -6,6 +6,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import {LinearGradient} from 'expo-linear-gradient';
 import {Colors,Gradients,Spacing,Radius,Type} from '../../constants/theme';
 import {getSavedVenueIds,toggleSavedVenue,getCollections,saveCollections,type SavedCollection} from '../../lib/storage';
+import {backendEnabled} from '../../lib/backend-client';
 import {trackDemoEvent} from '../../lib/demo-analytics';
 import {getDemoPlaceById} from '../../lib/demo-places';
 import type {GooglePlace} from '../../lib/google-places';
@@ -166,7 +167,7 @@ export default function SavedScreen(){
    <Text style={s.emptySub}>{active?'Βάλε σε αυτή τη συλλογή μερικά από τα αγαπημένα σου.':'Ανακάλυψε ένα μέρος που σου αρέσει και πάτησε την καρδιά.'}</Text>
    <Pressable onPress={()=>router.push('/(tabs)')} style={s.emptyButton} accessibilityRole="button"><LinearGradient colors={Gradients.primary} style={StyleSheet.absoluteFill}/><Text style={s.emptyButtonText}>Discover spots</Text><Ionicons name="arrow-forward" color="#fff" size={17}/></Pressable>
   </LinearGradient>}
-  <Text style={s.footer}>Demo saved spots · Αποθήκευση τοπικά στη συσκευή σου.</Text>
+  <Text style={s.footer}>{backendEnabled?'Demo saved spots · Συγχρονισμένα με τον λογαριασμό σου στο Spotnow API.':'Demo saved spots · Αποθήκευση τοπικά στη συσκευή σου.'}</Text>
   <Modal visible={Boolean(venueToManage||editing)} transparent animationType="fade" onRequestClose={()=>{setVenueToManage(null);setEditing(null);}}>
    <View style={s.backdrop}><View style={s.sheet}>
     <View style={s.sheetHeader}><Text style={s.sheetTitle}>{editing?'Rename collection':'Add to collections'}</Text><Pressable onPress={()=>{setEditing(null);setVenueToManage(null);}} accessibilityRole="button" accessibilityLabel="Κλείσιμο"><Ionicons name="close" size={23} color={Colors.text}/></Pressable></View>

@@ -7,3 +7,9 @@ web-build/
 !.env.example
 .DS_Store
 npm-debug.log*
+
+# Persistent local API database and WAL files
+data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal

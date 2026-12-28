@@ -6,21 +6,29 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import {PrimaryButton,SecondaryButton} from '../components/PrimaryButton';
 import {Colors,Spacing,Radius,Type} from '../constants/theme';
 import {getDemoAccount,getPreferences,isOnboarded,setUser} from '../lib/storage';
+import {backendEnabled,loginBackendAccount} from '../lib/backend-client';
 
 export default function LoginScreen(){
  const router=useRouter();
- const [email,setEmail]=useState('');const [error,setError]=useState('');const [busy,setBusy]=useState(false);
+ const [email,setEmail]=useState('');const [password,setPassword]=useState('');const [error,setError]=useState('');const [busy,setBusy]=useState(false);
  useEffect(()=>{let active=true;getDemoAccount().then(account=>{if(active&&account)setEmail(account.email);}).catch(()=>undefined);return ()=>{active=false;};},[]);
  const login=async()=>{
   if(busy)return;const input=email.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input)){setError('Βάλε ένα έγκυρο email.');return;}
   setBusy(true);setError('');
   try{
+   if(backendEnabled){
+     const result=await loginBackendAccount(input,password);
+     const [preferences,done]=await Promise.all([getPreferences(),isOnboarded()]);
+     await setUser({name:result.user.name,email:result.user.email,preferences});
+     router.replace(done?'/(tabs)':'/onboarding');
+     return;
+   }
    const [account,preferences,done]=await Promise.all([getDemoAccount(),getPreferences(),isOnboarded()]);
    if(!account){setError('Δεν υπάρχει demo λογαριασμός. Επίλεξε Create a new profile.');return;}
    if(account.email.toLowerCase()!==input.toLowerCase()){setError('Αυτό το demo προφίλ έχει διαφορετικό email.');return;}
    await setUser({...account,preferences});
    router.replace(done?'/(tabs)':'/onboarding');
-  }catch{setError('Δεν ολοκληρώθηκε η είσοδος. Προσπάθησε ξανά.');}finally{setBusy(false);}
+  }catch(error){setError(error instanceof Error?error.message:'Δεν ολοκληρώθηκε η είσοδος. Προσπάθησε ξανά.');}finally{setBusy(false);}
  };
  return <ScrollView style={s.page} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
   <View style={s.top}><Text style={s.brand}>spot<Text style={{color:Colors.violet}}>now✳</Text></Text></View>
@@ -31,11 +39,13 @@ export default function LoginScreen(){
   <Text style={s.sub}>Your favorite places are waiting.</Text>
   <Text style={s.label}>Email address</Text>
   <TextInput style={s.input} value={email} onChangeText={setEmail} placeholder="you@example.com" autoCapitalize="none" autoComplete="email" keyboardType="email-address" placeholderTextColor={Colors.subtle}/>
-  <View style={s.note}><Ionicons name="information-circle-outline" size={19} color={Colors.violet}/><Text style={s.noteText}>Demo login με email μόνο. Δεν υπάρχει ακόμη πραγματικός έλεγχος λογαριασμού.</Text></View>
+  {backendEnabled?<><Text style={s.label}>Password</Text>
+    <TextInput style={s.input} value={password} onChangeText={setPassword} placeholder="Your password" autoCapitalize="none" autoComplete="current-password" secureTextEntry placeholderTextColor={Colors.subtle}/></>:null}
+  <View style={s.note}><Ionicons name="information-circle-outline" size={19} color={Colors.violet}/><Text style={s.noteText}>{backendEnabled?'Σύνδεση με πραγματικό λογαριασμό και API. Χρειάζεται να είναι ενεργός ο server.':'Demo login με email μόνο. Δεν υπάρχει ακόμη πραγματικός έλεγχος λογαριασμού.'}</Text></View>
   {error?<Text style={s.error}>{error}</Text>:null}
   <PrimaryButton label={busy?'Signing in…':'Continue'} onPress={login}/>
   <View style={s.footer}><SecondaryButton label="Create a new profile" onPress={()=>router.push('/register')}/></View>
-  <Text style={s.foot}>Local interactive prototype · No password required</Text>
+  <Text style={s.foot}>{backendEnabled?'Connected Spotnow API · Password required':'Local interactive prototype · No password required'}</Text>
  </ScrollView>;
 }
 const s=StyleSheet.create({

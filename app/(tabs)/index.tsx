@@ -8,6 +8,7 @@ import {GooglePlacesResults} from '../../components/GooglePlacesResults';
 import {DiscoverAreaPicker} from '../../components/DiscoverAreaPicker';
 import {TasteConceptModal} from '../../components/TasteConceptModal';
 import {getDailyVenueSwipeState} from '../../lib/storage';
+import {backendEnabled} from '../../lib/backend-client';
 import {Colors,Gradients,Spacing,Radius,Type} from '../../constants/theme';
 import {useSearchArea} from '../../hooks/useSearchArea';
 
@@ -43,6 +44,12 @@ export default function DiscoverScreen(){
    <Text style={s.kicker}>DISCOVER YOUR NEXT FAVORITE</Text>
    <Text style={s.title}>Βρες το επόμενο<Text style={{color:Colors.violet}}> spot σου.</Text></Text>
    <Text style={s.subtitle}>Discover: αναζήτησε ελεύθερα μέρη με περιοχή και φίλτρα. Για προσωπικές προτάσεις, πήγαινε στο For You.</Text>
+   {backendEnabled?<Pressable onPress={()=>router.push('/partners')} accessibilityRole="button"
+     style={{backgroundColor:'#F3EDFE',padding:14,borderRadius:14,flexDirection:'row',alignItems:'center',gap:9,marginBottom:15}}>
+     <Ionicons name="calendar-outline" size={19} color={Colors.violet}/>
+     <Text style={{flex:1,fontSize:13,fontWeight:'800',color:Colors.violet}}>Συνεργαζόμενα καταστήματα · αιτήματα κράτησης</Text>
+     <Ionicons name="arrow-forward" size={18} color={Colors.violet}/>
+   </Pressable>:null}
    <LinearGradient colors={Gradients.secondary} start={{x:0,y:0}} end={{x:1,y:1}} style={s.swipeCard}>
      <View style={s.swipeTop}><View style={s.swipeIcon}><Ionicons name="heart-outline" size={21} color={Colors.limeInk}/></View>
        <Text style={s.swipeEyebrow}>VIBE SWIPE</Text><Text style={s.swipeCounter}>{tasteCount} rated</Text>
