@@ -1,7 +1,7 @@
-name: Vibe frontend checks
+name: Spotnow HW3 validation
 on:
   push:
-    branches: [main]
+    branches: [main, feature/hw3-knn-recommender]
   pull_request:
     branches: [main]
 jobs:
@@ -12,7 +12,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
       - run: npm install --no-audit --no-fund
+      - run: python -m pip install -r ml/requirements.txt
+      - run: node ml/generate_dataset.mjs --check
+      - run: python ml/train_knn.py --check
       - run: npm run typecheck
       - run: npm test
       - run: npx expo export --platform web

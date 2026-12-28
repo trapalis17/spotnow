@@ -11,7 +11,7 @@ export function createRows(){
  const rows=[];
  for(let u=0;u<500;u++)for(let t=0;t<20;t++){
   const v=(u*13+t*7+Math.floor(t/3)*11)%40,x=vectorFor(u,v);
-  const probability=.06+.32*x[0]+.23*x[1]+.17*x[3]+.09*x[4]+.08*x[2];
+  const probability=.03+.55*x[0]+.34*x[1]+.16*x[3]+.05*x[4]+.05*x[2];
   const hash=(((u+1)*73856093)^((v+1)*19349663)^((t+1)*83492791))>>>0;
   const liked=+(hash%10000/10000<probability);
   rows.push({u,v,t,x,liked});
