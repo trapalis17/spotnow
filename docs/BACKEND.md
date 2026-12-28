@@ -1,6 +1,6 @@
 # Spotnow backend — Node.js, REST API and persistent SQLite
 
-The HW3 app was frontend-only. This branch adds a **runnable server** with password-based authentication, opaque hashed sessions, per-user preferences and swipes, saved spots and collections, venue-owner workflows, a reviewed public venue directory, reservation requests, venue-owner confirmation with capacity checks, and reviews restricted to confirmed completed visits.
+The HW3 app was frontend-only. This branch adds a **runnable server** with password-based authentication, opaque hashed sessions, per-user preferences and swipes, saved spots and collections, venue-owner workflows, a reviewed public venue directory, reservation requests, venue-owner confirmation with capacity checks, and reviews restricted to confirmed bookings whose two-hour visit window has passed.
 
 ## Local launch
 
@@ -78,7 +78,7 @@ Authenticated visitors:
 - POST /venues/:id/reservations {startAt:'2027-01-10T18:00:00.000Z',partySize:2,notes?}
 - GET /me/reservations
 - PATCH /me/reservations/:id {status:'cancelled'}
-- POST /venues/:id/reviews {rating:1..5,comment} only after a **confirmed and completed** reservation
+- POST /venues/:id/reviews {rating:1..5,comment} only when the **confirmed reservation started at least 2 hours earlier** (attendance is not independently verified)
 
 Reservations begin as **pending requests**, not confirmed bookings. Owners explicitly confirm and the server atomically prevents capacity over-allocation for overlapping two-hour windows. This is a conservative seat-capacity model, **not** a real restaurant table-layout/shift/schedule system. It also lacks operator notifications, payments, schedules, no-show handling, commercial agreements and verified venue ownership. Do not tell visitors that a table is booked until the owner confirms; do not claim real-time availability without live business connections.
 
