@@ -7,6 +7,7 @@ import type {TasteFeedback} from './vibe-dna';
 import {normalizeDailyVenueSwipeState} from './daily-venue-swipe';
 import type {DailyVenueSwipeState} from './daily-venue-swipe';
 import {mergeTopSwipesCollection} from './top-swipes';
+import {backendEnabled,backendRequest,hasBackendSession,logoutBackendAccount} from './backend-client';
 
 const USER_KEY = 'vibe:user';
 const DEMO_ACCOUNT_KEY = 'vibe:demo-account';
@@ -34,6 +35,7 @@ export const defaultPreferences: UserPreferences = {
 };
 
 export async function getUser(): Promise<UserProfile | null> {
+  if(backendEnabled&&!await hasBackendSession())return null;
   const value = await AsyncStorage.getItem(USER_KEY);
   return value ? (JSON.parse(value) as UserProfile) : null;
 }
@@ -43,16 +45,21 @@ export async function getUser(): Promise<UserProfile | null> {
  * Keep it through logout so returning to Login restores the same name/email.
  */
 export async function getDemoAccount(): Promise<UserProfile | null> {
+  if(backendEnabled)return null;
   const raw = await AsyncStorage.getItem(DEMO_ACCOUNT_KEY);
   return raw ? (JSON.parse(raw) as UserProfile) : null;
 }
 
 export async function setUser(profile: UserProfile): Promise<void> {
   const serialized = JSON.stringify(profile);
-  await AsyncStorage.multiSet([[USER_KEY, serialized], [DEMO_ACCOUNT_KEY, serialized]]);
+  await AsyncStorage.multiSet(backendEnabled?[[USER_KEY,serialized]]:[[USER_KEY, serialized], [DEMO_ACCOUNT_KEY, serialized]]);
 }
 
 export async function clearUser(): Promise<void> {
+  if(backendEnabled){
+    try{await logoutBackendAccount();}finally{await AsyncStorage.removeItem(USER_KEY);}
+    return;
+  }
   // Upgrade profiles saved before the dedicated demo-account key existed.
   // Logout ends only the session; it never deletes the user's demo identity,
   // selected preferences, favorites or swipe progress.
@@ -64,11 +71,17 @@ export async function clearUser(): Promise<void> {
 }
 
 export async function getPreferences(): Promise<UserPreferences> {
+  if(backendEnabled&&await hasBackendSession()){
+    const data=await backendRequest<{preferences:UserPreferences}>('/me/preferences');
+    return data.preferences;
+  }
   const value = await AsyncStorage.getItem(PREFS_KEY);
   return value ? (JSON.parse(value) as UserPreferences) : defaultPreferences;
 }
 
 export async function setPreferences(pref: UserPreferences): Promise<void> {
+  if(backendEnabled&&await hasBackendSession())
+    await backendRequest('/me/preferences',{method:'PUT',body:{preferences:pref}});
   await AsyncStorage.setItem(PREFS_KEY, JSON.stringify(pref));
   // Keep the optional profile snapshots consistent with the canonical
   // onboarding preferences; this is not a session/login operation.
@@ -86,11 +99,21 @@ export async function setPreferences(pref: UserPreferences): Promise<void> {
 }
 
 export async function getSavedVenueIds(): Promise<string[]> {
+  if(backendEnabled&&await hasBackendSession()){
+    const response=await backendRequest<{ids:string[]}>('/me/favorites');
+    return response.ids;
+  }
   const value = await AsyncStorage.getItem(SAVED_KEY);
   return value ? (JSON.parse(value) as string[]) : [];
 }
 
 export async function toggleSavedVenue(id: string): Promise<string[]> {
+  if(backendEnabled&&await hasBackendSession()){
+    const ids=await getSavedVenueIds();
+    if(ids.includes(id))await backendRequest('/me/favorites/'+encodeURIComponent(id),{method:'DELETE'});
+    else await backendRequest('/me/favorites',{method:'POST',body:{venueId:id}});
+    return getSavedVenueIds();
+  }
   const saved = await getSavedVenueIds();
   const next = saved.includes(id) ? saved.filter((item) => item !== id) : [...saved, id];
   await AsyncStorage.setItem(SAVED_KEY, JSON.stringify(next));
@@ -98,11 +121,17 @@ export async function toggleSavedVenue(id: string): Promise<string[]> {
 }
 
 export async function isOnboarded(): Promise<boolean> {
+  if(backendEnabled&&await hasBackendSession()){
+    const response=await backendRequest<{value:boolean|null}>('/me/state/onboarded');
+    return response.value===true;
+  }
   const value = await AsyncStorage.getItem(ONBOARDED_KEY);
   return value === 'true';
 }
 
 export async function setOnboarded(value: boolean): Promise<void> {
+  if(backendEnabled&&await hasBackendSession())
+    await backendRequest('/me/state/onboarded',{method:'PUT',body:{value}});
   await AsyncStorage.setItem(ONBOARDED_KEY, String(value));
 }
 
