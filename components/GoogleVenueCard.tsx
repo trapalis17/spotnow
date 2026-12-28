@@ -22,11 +22,12 @@ export function GoogleVenueCard({match,onPress,saved,onSave,variant='featured'}:
  const hasPhoto=Boolean(place.demoPhoto&&!photoFailed);
  const area=place.address?.replace('Εικονικό κατάστημα · ','')||'Demo περιοχή';
  const compact=variant==='grid';
- return <Pressable
+ return <View style={[styles.card,compact&&styles.gridCard]}>
+  <Pressable
    onPress={onPress}
    accessibilityRole="button"
    accessibilityLabel={place.name+' · '+area+' · άνοιγμα demo καταστήματος'}
-   style={({pressed})=>[styles.card,compact&&styles.gridCard,pressed&&styles.pressed]}>
+   style={({pressed})=>[styles.cardLink,pressed&&styles.pressed]}>
    <View style={[styles.photo,compact&&styles.gridPhoto]}>
     <LinearGradient colors={theme.colors} style={StyleSheet.absoluteFill} start={{x:0,y:0}} end={{x:1,y:1}}/>
     {!hasPhoto?<Ionicons name={theme.icon} size={compact?49:72} color="rgba(255,255,255,.75)" style={styles.fallback}/>:null}
@@ -39,11 +40,7 @@ export function GoogleVenueCard({match,onPress,saved,onSave,variant='featured'}:
      <View style={[styles.categoryPill,compact&&styles.categorySmall]}>
       <Text style={[styles.categoryText,compact&&styles.categoryTextSmall]}>{theme.label}</Text>
      </View>
-     <Pressable onPress={event=>{event.stopPropagation();onSave();}}
-      accessibilityRole="button" accessibilityLabel={saved?'Αφαίρεση από αγαπημένα':'Αποθήκευση στα αγαπημένα'}
-      hitSlop={8} style={[styles.heart,compact&&styles.smallHeart]}>
-      <Ionicons name={saved?'heart':'heart-outline'} size={compact?18:22} color={saved?Colors.rose:Colors.text}/>
-     </Pressable>
+
     </View>
     {!compact?<Text style={styles.photoDisclosure}>{hasPhoto?'Ενδεικτική φωτογραφία':'Demo spot · χωρίς φωτογραφία'}</Text>:null}
    </View>
@@ -61,13 +58,22 @@ export function GoogleVenueCard({match,onPress,saved,onSave,variant='featured'}:
      </View>
     </View>
    </View>
-  </Pressable>;
+  </Pressable>
+  <Pressable onPress={onSave}
+   accessibilityRole="button" accessibilityLabel={saved?'Αφαίρεση από αγαπημένα':'Αποθήκευση στα αγαπημένα'}
+   hitSlop={8} style={[styles.heart,compact&&styles.smallHeart,styles.heartOverlay,compact&&styles.smallHeartOverlay]}>
+   <Ionicons name={saved?'heart':'heart-outline'} size={compact?18:22} color={saved?Colors.rose:Colors.text}/>
+  </Pressable>
+ </View>;
 }
 const styles=StyleSheet.create({
  card:{backgroundColor:Colors.card,borderRadius:Radius.lg,overflow:'hidden',marginBottom:18,
   shadowColor:'#3A2A65',shadowOffset:{width:0,height:6},shadowOpacity:.08,shadowRadius:17,elevation:2},
  gridCard:{width:'48.3%',borderRadius:Radius.md,marginBottom:13,
   shadowOpacity:.045,shadowRadius:10,elevation:1},
+ cardLink:{flex:1},
+ heartOverlay:{position:'absolute',top:15,right:15},
+ smallHeartOverlay:{top:9,right:9},
  pressed:{opacity:.9,transform:[{scale:.995}]},
  photo:{height:257,backgroundColor:'#DDD0F0',justifyContent:'space-between',overflow:'hidden'},
  gridPhoto:{height:174},
