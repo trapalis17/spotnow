@@ -1,6 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {openDatabase} from '../db.mjs';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {createApp} from '../app.mjs';
 
 async function fixture(t){
@@ -110,4 +113,21 @@ test('request validation, allowed origins and owner isolation',async t=>{
  const accepted=await fetch(base+'/health',{method:'OPTIONS',headers:{Origin:'http://localhost:8081'}});
  assert.equal(accepted.status,204);
  assert.equal(accepted.headers.get('access-control-allow-origin'),'http://localhost:8081');
+});
+
+
+test('SQLite-backed account records persist across database reopen',()=>{
+ const directory=mkdtempSync(join(tmpdir(),'spotnow-backend-'));
+ const path=join(directory,'spotnow.sqlite');
+ try{
+  const first=openDatabase(path);
+  first.prepare('INSERT INTO users(id,email,name,password_hash,password_salt,role,created_at) VALUES (?,?,?,?,?,?,?)')
+   .run('test-persistence','persist@example.com','Persistent User','hash','salt','user',new Date().toISOString());
+  first.close();
+  const second=openDatabase(path);
+  const row=second.prepare('SELECT email,name FROM users WHERE id=?').get('test-persistence');
+  assert.equal(row.email,'persist@example.com');
+  assert.equal(row.name,'Persistent User');
+  second.close();
+ }finally{rmSync(directory,{recursive:true,force:true});}
 });
