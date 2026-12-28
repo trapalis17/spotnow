@@ -448,7 +448,7 @@ export function createApp({db,allowedOrigins=['http://localhost:8081','http://12
         required(Number.isInteger(data.rating)&&data.rating>=1&&data.rating<=5,400,'Rating must be 1–5');
         required(safeText(data.comment,1000,2),400,'Review must contain 2–1000 characters');
         const visited=db.prepare("SELECT 1 FROM reservations WHERE user_id=? AND venue_id=? AND status='confirmed' AND start_at<? LIMIT 1")
-          .get(user.id,venue.id,isoNow());
+          .get(user.id,venue.id,new Date(clock()-2*60*60*1000).toISOString());
         required(visited,403,'Reviews require a completed confirmed reservation');
         const id=newId();
         db.prepare('INSERT INTO reviews(id,user_id,venue_id,rating,comment,created_at,updated_at) VALUES (?,?,?,?,?,?,?) ON CONFLICT(user_id,venue_id) DO UPDATE SET rating=excluded.rating,comment=excluded.comment,updated_at=excluded.updated_at')
