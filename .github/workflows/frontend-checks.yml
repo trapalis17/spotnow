@@ -21,4 +21,5 @@ jobs:
       - run: python ml/train_knn.py --check
       - run: npm run typecheck
       - run: npm test
+      - run: npm run test:api
       - run: npx expo export --platform web

@@ -10,7 +10,10 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test": "node --import tsx --test tests/*.test.ts"
+    "test": "node --import tsx --test tests/*.test.ts",
+    "api": "node server/index.mjs",
+    "api:admin": "node server/grant-admin.mjs",
+    "test:api": "node --test server/tests/*.test.mjs"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
@@ -45,5 +48,8 @@
   "description": "Interactive frontend-only spotnow prototype",
   "overrides": {
     "@typescript-eslint/scope-manager": "8.77.0"
+  },
+  "engines": {
+    "node": ">=22.13.0"
   }
 }
