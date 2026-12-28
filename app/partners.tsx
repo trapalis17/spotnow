@@ -31,9 +31,11 @@ export default function PartnersScreen(){
   void Promise.all([
    backendRequest<{venues:Venue[]}>('/venues',{auth:false}),
    hasBackendSession()
-  ]).then(async ([list,session])=>{
-   const bookings=session?await backendRequest<{reservations:Booking[]}>('/me/reservations'):null;
-   if(alive){setVenues(list.venues);setSignedIn(session);setReservations(bookings?.reservations??[]);}
+  ]).then(([list,session])=>{
+   if(alive){setVenues(list.venues);setSignedIn(session);}
+   if(session)void backendRequest<{reservations:Booking[]}>('/me/reservations')
+     .then(bookings=>{if(alive)setReservations(bookings.reservations);})
+     .catch(e=>{if(alive)setMessage(e instanceof Error?e.message:'Δεν φορτώθηκαν οι κρατήσεις');});
   }).catch(e=>{if(alive)setMessage(e instanceof Error?e.message:'Αποτυχία φόρτωσης API');})
    .finally(()=>{if(alive)setLoading(false);});
   return ()=>{alive=false;};
