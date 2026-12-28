@@ -108,7 +108,7 @@ export function ForYouVenueCard({match,variant='row',saved,onPress,onSave}:Props
 }
 const styles=StyleSheet.create({
  pressed:{opacity:.88,transform:[{scale:.995}]},
- cardLink:{flex:1},
+ cardLink:{width:'100%'},
  rowLink:{flex:1,flexDirection:'row'},
  featuredHeart:{position:'absolute',right:17,top:17},
  portraitHeart:{position:'absolute',right:12,top:12},
