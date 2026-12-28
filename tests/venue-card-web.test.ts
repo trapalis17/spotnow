@@ -8,6 +8,11 @@ function verifyCard(path:string){
  const source=readFileSync(new URL('../components/'+path,import.meta.url),'utf8');
  const ast=ts.createSourceFile(path,source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
  function walk(node:ts.Node,inButton:boolean){
+  if(ts.isJsxSelfClosingElement(node)){
+   const tag=node.tagName.getText(ast);
+   assert.ok(!(inButton&&(tag==='Pressable'||tag==='SaveHeart')),path+' has a nested interactive button');
+   return;
+  }
   if(ts.isJsxElement(node)){
    const tag=node.openingElement.tagName.getText(ast);
    assert.ok(!(inButton&&(tag==='Pressable'||tag==='SaveHeart')),path+' has a nested interactive button');
