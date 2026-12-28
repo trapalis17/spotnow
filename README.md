@@ -53,3 +53,8 @@ The frontend-only implementation intentionally avoids claiming these production 
 ## Homework 3: trained synthetic k-NN recommender
 
 The app now includes a reproducible 10,000-row fictional swipe dataset, an evaluated scikit-learn k-NN (k=11), a portable fitted model and React Native inference integrated with For You and Vibe Swipe. It preserves the pre-existing demo ranking as a cold-start fallback and does not change Discover filters, Saved, or local demo booking. See the detailed reproducibility, evaluation, limitations and QA report in **ml/README.md**. No real customer behavior is used, and reported metrics apply to synthetic data only.
+
+
+## Backend (new optional connected mode)
+
+A separate Node.js + SQLite REST API is now available in the feature/spotnow-backend branch. It supports password accounts and persistent sessions, account-scoped preferences/saved spots/Vibe DNA, approved partner listings, pending/confirmed reservations, partner owner decisions, capacity checks and completed-visit reviews. To run it: npm run api. Configure EXPO_PUBLIC_API_URL before starting Expo to enable real login and cloud-backed app state. The original email-only offline demo remains available without the variable. Existing fictional venue booking controls remain labeled local-only demos; partner reservation requests use the separate Partners interface and require venue confirmation. See docs/BACKEND.md for endpoints, security limits and configuration. This backend is NOT automatically deployed and does not provide verified real-time restaurant availability.

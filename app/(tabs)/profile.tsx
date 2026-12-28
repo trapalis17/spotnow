@@ -20,6 +20,7 @@ import {getDnaSummary,type TasteFeedback} from '../../lib/vibe-dna';
 import {getVibeIdentity} from '../../lib/vibe-identity';
 import {getDailyVenueDnaSummary,resetDailyVenueDNA} from '../../lib/daily-venue-swipe';
 import {getDemoEvents,type DemoEvent} from '../../lib/demo-analytics';
+import {backendEnabled} from '../../lib/backend-client';
 import type {VisitFeedback} from '../../lib/storage';
 import type {UserPreferences,UserProfile} from '../../types';
 
@@ -231,6 +232,18 @@ export default function ProfileScreen(){
    <Ionicons name="arrow-forward" color={Colors.violet} size={21}/>
   </Pressable>
 
+  {backendEnabled?<><Pressable onPress={()=>router.push('/partners')} style={s.savedShortcut} accessibilityRole="button">
+    <Ionicons name="calendar-outline" color={Colors.violet} size={23}/>
+    <View style={{flex:1}}><Text style={s.savedTitle}>Κρατήσεις συνεργατών</Text>
+     <Text style={s.savedSub}>Δες την κατάσταση των αιτημάτων σου.</Text></View>
+    <Ionicons name="arrow-forward" color={Colors.violet} size={21}/>
+   </Pressable>
+   <Pressable onPress={()=>router.push('/partner-dashboard')} style={s.savedShortcut} accessibilityRole="button">
+    <Ionicons name="storefront-outline" color={Colors.violet} size={23}/>
+    <View style={{flex:1}}><Text style={s.savedTitle}>Partner dashboard</Text>
+     <Text style={s.savedSub}>Για υπεύθυνους καταστημάτων και διαχειριστές.</Text></View>
+    <Ionicons name="arrow-forward" color={Colors.violet} size={21}/>
+   </Pressable></>:null}
   <View style={s.section}><Text style={s.sectionTitle}>Account</Text></View>
   <Pressable disabled={busy} onPress={logout} accessibilityRole="button" style={({pressed})=>[s.logout,pressed&&{opacity:.75}]}>
    <Ionicons name="log-out-outline" size={20} color={Colors.danger}/>
@@ -238,7 +251,7 @@ export default function ProfileScreen(){
    <Ionicons name="chevron-forward" size={18} color={Colors.muted}/>
   </Pressable>
   {error?<Text style={s.error}>{error}</Text>:null}
-  <Text style={s.foot}>Demo profile · Preferences are stored on this device only.</Text>
+  <Text style={s.foot}>{backendEnabled?'Connected account · Preferences and saved spots are synchronized. Demo venue bookings remain on-device.':'Demo profile · Preferences are stored on this device only.'}</Text>
   <ProfilePictureSheet visible={pictureSheetOpen} picture={picture} busy={pictureBusy}
    error={pictureError} onClose={()=>{if(!pictureBusy)setPictureSheetOpen(false);}}
    onSelect={chooseAvatar} onUpload={uploadPhoto} onReset={resetAvatar}/>
