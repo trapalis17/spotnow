@@ -9,6 +9,7 @@ import {canonicalArea} from './attica-neighborhoods';
 import {distanceKm} from './places';
 import {getDemoPlaceById} from './demo-places';
 import type {VisitFeedback} from './storage';
+import {rerankForYouWithKnn} from './hw3-knn';
 
 export type ForYouCategory='all'|'cafe'|'restaurant'|'bar';
 export type ForYouMatch=PlaceMatch&{
@@ -78,7 +79,7 @@ export function getForYouMatches(
    const weight=vote==='yes'?1:vote==='no'?-1:0;
    for(const tag of visited.tasteTags)visitTags[tag]=(visitTags[tag]??0)+weight/visited.tasteTags.length;
  }
- return baseline.map(match=>{
+ return rerankForYouWithKnn(baseline.map(match=>{
    const {place}=match;
    const areaLabel=venueAreaLabel(place);
    const preferredArea=preferredAreas.has(fold(areaLabel));
@@ -115,7 +116,7 @@ export function getForYouMatches(
      tasteReasons:reasons.slice(0,3),tasteTags:tags
    };
  }).filter(item=>votes[item.place.id]!=='dislike'&&venueVotes[item.place.id]!=='dislike')
-   .sort((a,b)=>b.rankScore-a.rankScore||a.nearbyKm-b.nearbyKm||a.place.name.localeCompare(b.place.name));
+   .sort((a,b)=>b.rankScore-a.rankScore||a.nearbyKm-b.nearbyKm||a.place.name.localeCompare(b.place.name)),preferences);
 }
 
 export function filterForYouMatches(

@@ -48,3 +48,8 @@ No backend, database, authentication provider or third-party venue API is connec
 - Full accessibility, security, mobile device, navigation and layout QA
 
 The frontend-only implementation intentionally avoids claiming these production capabilities are already provided.
+
+
+## Homework 3: trained synthetic k-NN recommender
+
+The app now includes a reproducible 10,000-row fictional swipe dataset, an evaluated scikit-learn k-NN (k=11), a portable fitted model and React Native inference integrated with For You and Vibe Swipe. It preserves the pre-existing demo ranking as a cold-start fallback and does not change Discover filters, Saved, or local demo booking. See the detailed reproducibility, evaluation, limitations and QA report in **ml/README.md**. No real customer behavior is used, and reported metrics apply to synthetic data only.

@@ -46,13 +46,13 @@ export function ForYouVenueCard({match,variant='row',saved,onPress,onSave}:Props
  const {place,score,areaLabel,tasteReasons,matchConfidence}=match;
  const scoreLabel=score>0?('≈'+score+'%'):'More data needed';
  const confidenceLabel=matchConfidence==='low'?' · Early estimate':'';
- if(variant==='featured')return <Pressable onPress={onPress} accessibilityRole="button"
+ if(variant==='featured')return <View style={styles.featured}>
+  <Pressable onPress={onPress} accessibilityRole="button"
    accessibilityLabel={place.name+' · '+(score>0?score+'% εκτιμώμενο Vibe Match':'Ανεπαρκή δεδομένα')}
-   style={({pressed})=>[styles.featured,pressed&&styles.pressed]}>
+   style={({pressed})=>[styles.cardLink,pressed&&styles.pressed]}>
    <Photo match={match} height={330} featured>
     <View style={styles.featuredTop}>
      <View style={styles.topPick}><Ionicons name="sparkles" color="#29243C" size={14}/><Text style={styles.topPickText}>TOP PICK FOR YOU</Text></View>
-     <SaveHeart saved={saved} onSave={onSave}/>
     </View>
     <View style={styles.featuredBottom}>
      <View style={styles.eyebrow}><Ionicons name={iconByCategory[place.category]} size={14} color="#fff"/><Text style={styles.photoMeta}>{venueCategoryLabel(place.category)} · {areaLabel}</Text></View>
@@ -64,14 +64,16 @@ export function ForYouVenueCard({match,variant='row',saved,onPress,onSave}:Props
      </View>
     </View>
    </Photo>
-  </Pressable>;
- if(variant==='portrait')return <Pressable onPress={onPress} accessibilityRole="button"
+  </Pressable>
+  <View style={styles.featuredHeart}><SaveHeart saved={saved} onSave={onSave}/></View>
+ </View>;
+ if(variant==='portrait')return <View style={styles.portrait}>
+  <Pressable onPress={onPress} accessibilityRole="button"
    accessibilityLabel={place.name+' · '+(score>0?score+'% εκτιμώμενο Vibe Match':'Ανεπαρκή δεδομένα')}
-   style={({pressed})=>[styles.portrait,pressed&&styles.pressed]}>
+   style={({pressed})=>[styles.cardLink,pressed&&styles.pressed]}>
    <Photo match={match} height={158}>
     <View style={styles.portraitTop}>
      <View style={styles.portraitMatch}><Ionicons name="sparkles" color={Colors.violet} size={13}/><Text style={styles.portraitMatchText}>{scoreLabel}</Text></View>
-     <SaveHeart saved={saved} onSave={onSave}/>
     </View>
 
    </Photo>
@@ -80,10 +82,13 @@ export function ForYouVenueCard({match,variant='row',saved,onPress,onSave}:Props
      <View style={styles.areaRow}><Ionicons name="location-outline" color={Colors.muted} size={13}/><Text style={styles.smallArea} numberOfLines={1}>{areaLabel}</Text></View>
      <Text style={styles.smallWhy} numberOfLines={2}>{tasteReasons[0]}</Text>
    </View>
-  </Pressable>;
- return <Pressable onPress={onPress} accessibilityRole="button"
+  </Pressable>
+  <View style={styles.portraitHeart}><SaveHeart saved={saved} onSave={onSave}/></View>
+ </View>;
+ return <View style={styles.row}>
+  <Pressable onPress={onPress} accessibilityRole="button"
   accessibilityLabel={place.name+' · '+(score>0?score+'% εκτιμώμενο Vibe Match':'Ανεπαρκή δεδομένα')}
-  style={({pressed})=>[styles.row,pressed&&styles.pressed]}>
+  style={({pressed})=>[styles.rowLink,pressed&&styles.pressed]}>
   <View style={styles.rowPicture}>
    <Photo match={match} height={119}>
     <View style={styles.rowCategory}><Text style={styles.rowCategoryText}>{venueCategoryLabel(place.category)}</Text></View>
@@ -92,16 +97,22 @@ export function ForYouVenueCard({match,variant='row',saved,onPress,onSave}:Props
   <View style={styles.rowDetails}>
     <View style={styles.rowTitleLine}>
       <Text style={styles.rowName} numberOfLines={1}>{place.name}</Text>
-      <SaveHeart saved={saved} onSave={onSave}/>
     </View>
     <View style={styles.areaRow}><Ionicons name="location-outline" size={13} color={Colors.muted}/><Text style={styles.smallArea} numberOfLines={1}>{areaLabel}</Text></View>
     <Text style={styles.rowWhy} numberOfLines={2}>{tasteReasons[0]}</Text>
     <View style={styles.rowFooter}><Text style={styles.rowPercent}>✳ {scoreLabel} match</Text><Ionicons name="arrow-forward-outline" color={Colors.violet} size={18}/></View>
   </View>
- </Pressable>;
+  </Pressable>
+  <View style={styles.rowHeart}><SaveHeart saved={saved} onSave={onSave}/></View>
+ </View>;
 }
 const styles=StyleSheet.create({
  pressed:{opacity:.88,transform:[{scale:.995}]},
+ cardLink:{width:'100%'},
+ rowLink:{flex:1,flexDirection:'row'},
+ featuredHeart:{position:'absolute',right:17,top:17},
+ portraitHeart:{position:'absolute',right:12,top:12},
+ rowHeart:{position:'absolute',right:13,top:11},
  photo:{width:'100%',overflow:'hidden'},
  photoImage:{},
  fallbackIcon:{position:'absolute',top:24,left:34},
@@ -137,7 +148,7 @@ const styles=StyleSheet.create({
  rowCategory:{position:'absolute',left:9,bottom:10,backgroundColor:'rgba(0,0,0,.50)',paddingHorizontal:9,paddingVertical:6,borderRadius:20},
  rowCategoryText:{color:'#fff',fontSize:10,fontWeight:'900'},
  rowDetails:{flex:1,paddingHorizontal:13,paddingVertical:11,justifyContent:'center'},
- rowTitleLine:{flexDirection:'row',alignItems:'center',gap:5,justifyContent:'space-between'},
+ rowTitleLine:{flexDirection:'row',alignItems:'center',gap:5,justifyContent:'space-between',paddingRight:43},
  rowName:{flex:1,fontSize:16,fontWeight:'900',color:Colors.text,letterSpacing:-.3},
  rowWhy:{fontSize:12,color:Colors.muted,marginTop:7,lineHeight:18},
  rowFooter:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginTop:9},
