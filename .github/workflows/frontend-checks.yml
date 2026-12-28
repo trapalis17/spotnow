@@ -1,9 +1,9 @@
 name: Spotnow HW3 validation
 on:
   push:
-    branches: [main, feature/hw3-knn-recommender]
+    branches: [main, feature/hw3-knn-recommender, feature/spotnow-backend]
   pull_request:
-    branches: [main]
+    branches: [main, feature/hw3-knn-recommender]
 jobs:
   verify:
     runs-on: ubuntu-latest
