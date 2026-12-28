@@ -13,6 +13,18 @@ Use two Codespaces terminals:
 
 For remote Codespaces preview, forward port **3001** as an HTTPS URL; set EXPO_PUBLIC_API_URL to the forwarded HTTPS URL, and set ALLOWED_ORIGINS to your actual Expo browser origin (the forwarded URL of port 8081). Restart both processes after changing variables. For physical iOS/Android devices, localhost means the phone and is incorrect; use a reachable HTTPS API URL.
 
+### GitHub Codespaces setup
+
+The user running the Expo web app from a Codespaces **browser** cannot access Codespaces via their laptop's localhost. Use these steps:
+
+1. In Codespaces, run npm run api in terminal A and check http://localhost:3001/health from within Codespaces. The API listens on port 3001.
+2. Open the **Ports** tab. Copy the forwarded **HTTPS** URL for 3001. A separate port 8081 will appear when Expo starts; its forwarded HTTPS URL is the **web app origin**.
+3. Put your Expo origin in .env as ALLOWED_ORIGINS (for example https://YOUR-CODESPACE-8081.app.github.dev) and restart npm run api. The optional .env file is read automatically; do not commit it.
+4. In terminal B run: export EXPO_PUBLIC_API_URL=https://YOUR-CODESPACE-3001.app.github.dev, then npm run web.
+5. The backend port must be reachable by the browser. A Codespaces *Private* port may block cross-origin fetch even when CORS is correct. If setting it to Public for personal testing, remember that the API becomes internet-accessible; use only test accounts and do **not** treat a Codespaces preview as a production deployment.
+
+Local demo profiles are not automatically uploaded to a remote account: register a new password account in connected mode. This avoids silently transferring private on-device preferences without consent.
+
 With no EXPO_PUBLIC_API_URL, the existing **local-only demo** login and data storage still work. With EXPO_PUBLIC_API_URL set, Login and Register use real email/password sessions, while the app persists profile preferences, likes and saved spots through the API. Existing fictional venue cards and their mock booking controls stay explicitly marked **demo**; real partner reservations are a separate set of API endpoints.
 
 SQLite persists to ./data/spotnow.sqlite by default. The folder is gitignored. Back up the volume/database safely in deployment; ephemeral hosts must use a persistent disk. Docker: docker compose up --build (persistent named volume). Node's built-in SQLite engine is experimental in parts of Node 22; validate your exact runtime before production.
